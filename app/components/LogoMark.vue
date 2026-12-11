@@ -21,8 +21,7 @@
       playsinline
       preload="auto"
       aria-hidden="true"
-      @canplay="onReady"
-      @loadeddata="onReady"
+      @playing="onPlaying"
     >
       <source src="/space/logo.mp4" type="video/mp4" />
     </video>
@@ -30,9 +29,9 @@
 </template>
 
 <script setup>
-// La vidéo démarre seulement si elle est prête en moins de VIDEO_BUDGET ms après le chargement
-// de la page (sinon on garde l'image). Vitesse x4 sur les 10 % du début, x3 à partir de 75 %.
-const VIDEO_BUDGET = 5_000
+// La vidéo remplace l'image seulement si elle joue moins de VIDEO_BUDGET ms après son lancement
+// (sinon on garde l'image). Vitesse x4 sur les 10 % du début, x3 à partir de 75 %.
+const VIDEO_BUDGET = 8_000
 const FAST_START = 0.1
 const FAST_END = 0.75
 const START_RATE = 4 // vitesse des 10 % du début
@@ -46,20 +45,32 @@ const videoEl = useTemplateRef('videoEl')
 let giveUp = 0
 let raf = 0
 
-function start() {
-  const c = navigator.connection
-  // seul le mode « économie de données » empêche la vidéo ; sinon c'est le délai qui décide
-  if (c && c.saveData) return
+async function start() {
   useVideo.value = true
-  // trop lent : on abandonne et on libère le téléchargement
+  await nextTick()
+  const v = videoEl.value
+  if (!v) return
+  // lecture automatique sur mobile : la vidéo doit être muette et « inline » dès le départ
+  v.muted = true
+  v.defaultMuted = true
+  v.setAttribute('muted', '')
+  v.setAttribute('playsinline', '')
+  v.setAttribute('webkit-playsinline', '')
+  // trop lent : on abandonne et on garde l'image
   giveUp = setTimeout(() => { if (!playing.value) useVideo.value = false }, VIDEO_BUDGET)
+  // play() tout de suite : sur iPhone, Safari ne télécharge rien avant (pas de préchargement)
+  v.play().catch(() => {
+    // lecture refusée (ex. mode économie d'énergie sur iPhone) : on garde l'image
+    clearTimeout(giveUp)
+    useVideo.value = false
+  })
 }
 
-async function onReady() {
+// la vidéo est vraiment en train de jouer : fondu, puis réglage de la vitesse
+function onPlaying() {
   const v = videoEl.value
   if (!v || playing.value || !useVideo.value) return
   clearTimeout(giveUp)
-  try { await v.play() } catch { useVideo.value = false; return }
   playing.value = true
   syncPlayback()
   const speed = () => {
