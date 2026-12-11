@@ -1,5 +1,6 @@
 <template>
   <div>
+    <Preloader />
     <SiteHeader />
     <ClientOnly>
       <LazySlider

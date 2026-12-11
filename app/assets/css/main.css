@@ -61,3 +61,8 @@ html, body { overscroll-behavior: none; overflow-x: clip; }
 @keyframes reveal-fade { from { opacity: 0; } }
 @keyframes reveal-rise { from { opacity: 0; transform: translate3d(0, 24vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal-fade, .reveal-rise { animation: none; } }
+
+/* Pendant le préchargeur, les apparitions attendent (elles démarrent à l'ouverture de l'écran) */
+html.is-loading .reveal,
+html.is-loading .reveal-fade,
+html.is-loading .reveal-rise { animation-play-state: paused; }
