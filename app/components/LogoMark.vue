@@ -70,14 +70,26 @@ async function onReady() {
   speed()
 }
 
+// la vidéo ne se télécharge qu'après le chargement de la page (n'affecte pas le LCP)
+// et après l'ouverture du préchargeur (l'ouverture du rideau reste fluide)
+const preloading = useState('preloading', () => false)
+let afterCurtain = null
+let started = false
+function startWhenReady() {
+  if (started || document.readyState !== 'complete') return
+  if (preloading.value) return
+  started = true
+  afterCurtain = setTimeout(start, 1500)
+}
+watch(preloading, startWhenReady)
 onMounted(() => {
-  // la vidéo ne se télécharge qu'après le chargement de la page (n'affecte pas le LCP)
-  if (document.readyState === 'complete') start()
-  else window.addEventListener('load', start, { once: true })
+  startWhenReady()
+  window.addEventListener('load', startWhenReady, { once: true })
 })
 onBeforeUnmount(() => {
   clearTimeout(giveUp)
   cancelAnimationFrame(raf)
-  window.removeEventListener('load', start)
+  clearTimeout(afterCurtain)
+  window.removeEventListener('load', startWhenReady)
 })
 </script>
