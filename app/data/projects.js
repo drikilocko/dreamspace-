@@ -131,4 +131,17 @@ export const projects = [
     role: 'Design & Développement web',
     colors: ['#f8f6f2', '#0d2340', '#b4875a'],
   },
+  {
+    slug: 'insalon',
+    gallery: shots('insalon', 10),
+    title: 'In Salon Beauty',
+    image: '/images/insalon.webp',
+    url: 'https://insalon.vercel.app/',
+    year: '2026',
+    category: 'Beauté · Salon de coiffure',
+    summary: 'Votre beauté, sublimée avec soin.',
+    description: 'Site du salon In Salon Beauty : galerie de réalisations filtrable (tresses, coupes, ongles, cils), grille tarifaire, avis clientes et prise de rendez-vous.',
+    role: 'Design & Développement web',
+    colors: ['#0b0b0b', '#f4efe6', '#c9a45c'],
+  },
 ]

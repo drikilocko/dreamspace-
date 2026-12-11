@@ -11,8 +11,8 @@
 <script setup>
 const MIN_TIME = 450 // durée minimale (ms) : la ligne a le temps d'être vue
 const MAX_WAIT = 3500 // on n'attend jamais plus longtemps, même si un fichier traîne
-const FILL = 470 // la ligne finit de se tracer puis s'étire sur toute la largeur
-const OPEN = 1400 // ouverture du rideau
+const FILL = 650 // la ligne finit de se tracer puis s'étire sur toute la largeur
+const OPEN = 2200 // ouverture du rideau
 
 const loading = useState('preloading', () => true)
 const ready = ref(false)
@@ -54,32 +54,18 @@ onMounted(async () => {
   animation: pl-fallback 0s linear 8s forwards;
 }
 
-/* Les deux moitiés du rideau : un léger dégradé et un bord lumineux pour qu'on voie bien la séparation */
+/* Les deux moitiés du rideau : noir uni */
 .half {
   position: absolute;
   left: 0;
   right: 0;
   height: 50.2%;
-  transition: transform 1.4s cubic-bezier(.83, 0, .17, 1);
+  background: #000;
+  transition: transform 2.2s cubic-bezier(.83, 0, .17, 1);
   will-change: transform;
 }
-.top { top: 0; background: linear-gradient(to bottom, #050505 0%, #0b0b0b 70%, #161616 100%); }
-.bottom { bottom: 0; background: linear-gradient(to top, #050505 0%, #0b0b0b 70%, #161616 100%); }
-/* bord du rideau : un filet blanc avec un halo, qui prend le relais de la ligne au moment de l'ouverture */
-.half::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: #fff;
-  box-shadow: 0 0 18px 2px rgba(255, 255, 255, .45), 0 0 60px 6px rgba(160, 200, 255, .18);
-  opacity: 0;
-  transition: opacity 0.6s ease 0.8s;
-}
-.top::after { bottom: 0; }
-.bottom::after { top: 0; }
-.open .half::after { opacity: 1; animation: pl-edge 1.4s ease forwards; }
+.top { top: 0; }
+.bottom { bottom: 0; }
 .open .top { transform: translate3d(0, -101%, 0); }
 .open .bottom { transform: translate3d(0, 101%, 0); }
 
@@ -91,13 +77,12 @@ onMounted(async () => {
   width: min(36vw, 420px);
   height: 1px;
   translate: -50% -50%;
-  transition: width 0.38s cubic-bezier(.65, 0, .35, 1) 0.08s;
+  transition: width 0.55s cubic-bezier(.65, 0, .35, 1) 0.08s;
 }
 .line span {
   position: absolute;
   inset: 0;
   background: #fff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, .35);
   transform-origin: left center;
   /* tracé rapide jusqu'à ~85 %, puis on attend la fin du chargement */
   animation: pl-grow 0.9s cubic-bezier(.2, .7, .2, 1) forwards;
@@ -105,17 +90,12 @@ onMounted(async () => {
 /* prêt : la ligne se termine puis s'étire d'un bord à l'autre de l'écran */
 .ready .line { width: 100vw; }
 .ready .line span { animation: none; transform: scaleX(1); transition: transform 0.12s ease-out; }
-/* ouverture : la ligne se dédouble sur les bords des deux moitiés */
-.open .line { opacity: 0; transition: none; }
+/* ouverture : la ligne s'efface pendant que le rideau s'écarte */
+.open .line { opacity: 0; transition: opacity 0.5s ease; }
 
 @keyframes pl-grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(0.85); }
-}
-/* le bord lumineux s'éteint pendant que le rideau s'écarte */
-@keyframes pl-edge {
-  0%, 35% { opacity: 1; }
-  100% { opacity: 0; }
 }
 @keyframes pl-fallback { to { visibility: hidden; } }
 

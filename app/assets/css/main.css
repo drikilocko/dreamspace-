@@ -57,7 +57,7 @@ html, body { overscroll-behavior: none; overflow-x: clip; }
 .reveal { animation: reveal .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) both; }
 .reveal-fade { animation: reveal-fade 1.4s ease var(--d, 0s) both; }
 .reveal-rise { animation: reveal-rise 1.4s cubic-bezier(.16, .84, .3, 1) var(--d, 0s) both; }
-@keyframes reveal { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.94); filter: blur(6px); } }
+@keyframes reveal { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.94); } }
 @keyframes reveal-fade { from { opacity: 0; } }
 @keyframes reveal-rise { from { opacity: 0; transform: translate3d(0, 24vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal-fade, .reveal-rise { animation: none; } }

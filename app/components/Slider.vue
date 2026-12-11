@@ -332,10 +332,14 @@ export default {
     initScene() {
       this.renderer = new THREE.WebGLRenderer({
         canvas: this.$refs.canvas,
-        antialias: true,
+        // le lissage des bords coûte cher : inutile sur les écrans à haute densité (déjà nets)
+        antialias: window.devicePixelRatio < 1.25,
         alpha: true,
+        powerPreference: 'high-performance',
       })
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+      // résolution plafonnée (le canvas couvre tout l'écran) ; abaissée plus bas si la machine peine
+      this.pixelRatio = Math.min(window.devicePixelRatio, 1.25)
+      this.renderer.setPixelRatio(this.pixelRatio)
       this.renderer.setClearColor(0x000000, 0)
 
       this.scene = new THREE.Scene()
@@ -616,11 +620,30 @@ export default {
       if (changed && !offscreen) {
         this.layout()
         this.renderer.render(this.scene, this.camera)
+        this.adaptQuality(now)
         this.lastState = state
         this.lastRenderAt = now
         forceRender = false
       }
       this.rafId = requestAnimationFrame(this.tick)
+    },
+
+    // Qualité adaptative : si les images dessinées à la suite prennent trop de temps
+    // (machine modeste, écran très grand), on baisse la résolution du canvas, une fois.
+    adaptQuality(now) {
+      const dt = now - (this.prevRenderAt || 0)
+      this.prevRenderAt = now
+      if (this.pixelRatio <= 0.85 || dt > 100) return // pause entre deux animations : on ignore
+      this.frameTimes = (this.frameTimes || []).concat(dt).slice(-45)
+      if (this.frameTimes.length < 45) return
+      const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length
+      if (avg > 22) {
+        this.pixelRatio = this.pixelRatio > 1 ? 1 : 0.85
+        this.renderer.setPixelRatio(this.pixelRatio)
+        this.renderer.setSize(this.vw, this.vh, false)
+        this.frameTimes = []
+        forceRender = true
+      }
     },
   },
 }

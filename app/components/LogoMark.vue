@@ -38,7 +38,7 @@ const FAST_END = 0.75
 const START_RATE = 4 // vitesse des 10 % du début
 const END_RATE = 3 // vitesse à partir de 75 %
 
-defineProps({ priority: { type: Boolean, default: false } })
+const props = defineProps({ priority: { type: Boolean, default: false } })
 const { siteName } = useRuntimeConfig().public
 const useVideo = ref(false)
 const playing = ref(false)
@@ -61,6 +61,7 @@ async function onReady() {
   clearTimeout(giveUp)
   try { await v.play() } catch { useVideo.value = false; return }
   playing.value = true
+  syncPlayback()
   const speed = () => {
     const p = v.duration ? v.currentTime / v.duration : 0
     const rate = p < FAST_START ? START_RATE : p >= FAST_END ? END_RATE : 1
@@ -69,6 +70,20 @@ async function onReady() {
   }
   speed()
 }
+
+// Le logo de l'accueil ne tourne que s'il est visible au centre : en pause quand il est rangé
+// dans la barre (on parcourt les réalisations), sous un projet ouvert ou dans un onglet caché.
+const route = useRoute()
+function syncPlayback() {
+  const v = videoEl.value
+  if (!v || !playing.value || !props.priority) return
+  const visible = route.path === '/' && window.scrollY < window.innerHeight * 0.45 && !document.hidden
+  if (visible && v.paused) v.play().catch(() => {})
+  else if (!visible && !v.paused) v.pause()
+}
+let syncQueued = false
+const queueSync = () => { if (!syncQueued) { syncQueued = true; requestAnimationFrame(() => { syncQueued = false; syncPlayback() }) } }
+watch(() => route.path, queueSync)
 
 // la vidéo ne se télécharge qu'après le chargement de la page (n'affecte pas le LCP)
 // et après l'ouverture du préchargeur (l'ouverture du rideau reste fluide)
@@ -83,6 +98,8 @@ function startWhenReady() {
 }
 watch(preloading, startWhenReady)
 onMounted(() => {
+  window.addEventListener('scroll', queueSync, { passive: true })
+  document.addEventListener('visibilitychange', queueSync)
   startWhenReady()
   window.addEventListener('load', startWhenReady, { once: true })
 })
@@ -90,6 +107,8 @@ onBeforeUnmount(() => {
   clearTimeout(giveUp)
   cancelAnimationFrame(raf)
   clearTimeout(afterCurtain)
+  window.removeEventListener('scroll', queueSync)
+  document.removeEventListener('visibilitychange', queueSync)
   window.removeEventListener('load', startWhenReady)
 })
 </script>
