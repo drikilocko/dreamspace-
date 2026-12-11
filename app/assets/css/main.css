@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --bc: rgb(0, 0, 0);
+  --tc: rgb(247, 247, 247);
+  --size-canvas: 1536;
+}
+
+@media (max-width: 767px) {
+  :root { --size-canvas: 390; }
+}
+
+@theme {
+  --spacing: calc(100vw / var(--size-canvas));
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --color-bc: var(--bc);
+  --color-tc: var(--tc);
+}
+
+html {
+  background: var(--bc);
+  color: var(--tc);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* pas de rebond / overscroll (haut, bas, gauche, droite) ni de débordement horizontal */
+html, body { overscroll-behavior: none; overflow-x: clip; }
+
+::selection { background: var(--tc); color: var(--bc); }
+
+.fade-enter-active, .fade-leave-active { transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(calc(var(--spacing) * 16)); }
+
+/* Barre de défilement verticale très fine, aux couleurs de l'espace (lune → soucoupe) */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  /* 2 px visibles au centre, la bordure transparente agrandit la zone de prise */
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #a184d6 0%, #6c55c9 50%, #5fd0f5 100%) padding-box;
+  opacity: 0.8;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 1px;
+  background: linear-gradient(180deg, #c3a9f2 0%, #8a72e6 50%, #8fe3ff 100%) padding-box;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox (ne gère pas les règles ci-dessus) */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: #8a72e6 transparent; }
+}
+
+/* Apparition un à un des éléments de la section 1 (--d = délai). Animations CSS :
+   elles démarrent dès le premier affichage du HTML, sans attendre le JavaScript. */
+.reveal { animation: reveal .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) both; }
+.reveal-fade { animation: reveal-fade 1.4s ease var(--d, 0s) both; }
+.reveal-rise { animation: reveal-rise 1.4s cubic-bezier(.16, .84, .3, 1) var(--d, 0s) both; }
+@keyframes reveal { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.94); filter: blur(6px); } }
+@keyframes reveal-fade { from { opacity: 0; } }
+@keyframes reveal-rise { from { opacity: 0; transform: translate3d(0, 24vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal-fade, .reveal-rise { animation: none; } }

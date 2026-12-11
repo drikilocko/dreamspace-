@@ -1,0 +1,19 @@
+{
+  "name": "dreamspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "lenis": "^1.3.30",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
+  }
+}

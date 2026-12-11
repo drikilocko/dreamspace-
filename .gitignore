@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+dist
+
+# outils locaux
+.qodo
+
+# fichiers sources d'origine (le site utilise les versions optimisées de public/)
+captures-originales/
+/*.png
+/*.mp4

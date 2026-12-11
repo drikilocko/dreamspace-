@@ -1,0 +1,61 @@
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap'
+import tailwindcss from '@tailwindcss/vite'
+import { projects as localProjects } from './app/data/projects.js'
+
+// Optionnel : renseigne ces variables (.env) pour charger tes projets depuis Sanity.
+const projectId = process.env.NUXT_PUBLIC_SANITY_PROJECT_ID || ''
+const dataset = process.env.NUXT_PUBLIC_SANITY_DATASET || 'production'
+const apiVersion = process.env.NUXT_PUBLIC_SANITY_API_VERSION || '2024-01-01'
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
+  css: ['~/assets/css/main.css'],
+  vite: { plugins: [tailwindcss()] },
+
+  runtimeConfig: {
+    public: {
+      siteName: 'Dreamspace',
+      tagline: 'Studio créatif indépendant',
+      contactEmail: process.env.NUXT_PUBLIC_CONTACT_EMAIL || 'contact@exemple.com',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
+      sanity: { projectId, dataset, apiVersion },
+    },
+  },
+
+  app: {
+    pageTransition: { name: 'fade', mode: 'out-in' },
+    head: {
+      htmlAttrs: { lang: 'fr' },
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+      link: [
+        // favicon : logo blanc avec contour noir (lisible sur onglet clair ou sombre)
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon-180.png' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        // police chargée sans bloquer le premier affichage (FCP) : texte d'abord en police système, puis Inter Tight
+        { rel: 'preload', as: 'style', href: FONT_CSS },
+        { rel: 'stylesheet', href: FONT_CSS, media: 'print', onload: "this.media='all'" },
+      ],
+    },
+  },
+
+  // compressPublicAssets : fichiers .gz et .br pré-générés (servis compressés par l'hébergeur)
+  nitro: { compressPublicAssets: true, prerender: { crawlLinks: true, routes: ['/'] } },
+
+  hooks: {
+    async 'prerender:routes'({ routes }) {
+      let slugs = localProjects.map(p => p.slug)
+      if (projectId) {
+        const query = encodeURIComponent('*[_type == "project" && defined(slug.current)].slug.current')
+        const res = await fetch(`https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`)
+        const { result } = await res.json()
+        slugs = result
+      }
+      for (const slug of slugs) routes.add(`/projects/${slug}`)
+    },
+  },
+})
