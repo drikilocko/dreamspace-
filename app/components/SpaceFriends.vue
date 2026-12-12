@@ -1,8 +1,7 @@
 <template>
-  <!-- 4 : l'astronaute et la soucoupe arrivent ensuite -->
+  <!-- 4 : l'astronaute arrive ensuite -->
   <div class="reveal-fade pointer-events-none fixed inset-0 z-[15] overflow-hidden" style="--d: .5s" aria-hidden="true">
     <img ref="astroImg" src="/space/astronaut.webp" alt="" class="sprite pixel" draggable="false" />
-    <img ref="ufoImg" src="/space/ufo.webp" alt="" class="sprite pixel" draggable="false" />
   </div>
 </template>
 
@@ -11,14 +10,9 @@ const props = defineProps({ active: { type: Boolean, default: true } })
 // L'astronaute traverse lentement l'écran, comme en apesanteur, en se rapprochant
 // un peu de la hauteur du curseur. Arrivé au bord, il sort, reste invisible
 // ASTRO_HIDDEN ms (le temps de se retourner), puis revient dans l'autre sens.
-// La soucoupe suit le curseur à ~10 cm, avec du retard ; si le curseur ne bouge
-// plus pendant IDLE_DELAY ms, elle part rejoindre l'astronaute.
 const ASTRO_HIDDEN = 8_000
-const IDLE_DELAY = 10_000
-const UFO_DISTANCE_CM = 10
 
 const astroEl = useTemplateRef('astroImg')
-const ufoEl = useTemplateRef('ufoImg')
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const rand = (a, b) => a + Math.random() * (b - a)
@@ -31,7 +25,6 @@ const mouse = { x: 0, y: 0, last: 0, seen: false }
 
 // dir : 1 = vole vers la droite, -1 = vers la gauche
 const astro = { x: 0, y: 0, vx: 0, vy: 0, ty: 0, dir: 1, hiddenUntil: 0, nextTy: 0, tilt: 0, w: 0, h: 0 }
-const ufo = { x: 0, y: 0, vx: 0, tilt: 0, w: 0, h: 0 }
 
 function measure() {
   vw = window.innerWidth
@@ -40,11 +33,8 @@ function measure() {
   unit = vw >= 768 ? vw / 1536 : (vw / 390) * 0.5
   astro.h = 92 * unit // petit
   astro.w = astro.h * (389 / 500)
-  ufo.w = 300 * unit // comme le logo
-  ufo.h = ufo.w * (275 / 500)
-  for (const [el, s] of [[astroEl.value, astro], [ufoEl.value, ufo]]) {
-    if (el) { el.style.width = `${s.w}px`; el.style.height = `${s.h}px` }
-  }
+  const el = astroEl.value
+  if (el) { el.style.width = `${astro.w}px`; el.style.height = `${astro.h}px` }
 }
 
 // Hauteur visée : un point au hasard, attiré vers la hauteur du curseur
@@ -111,37 +101,6 @@ function tick(now) {
       `translate3d(${astro.x - astro.w / 2}px, ${astro.y - astro.h / 2 + bob}px, 0) rotate(${astro.tilt + wobble}deg) scaleX(${flip})`
   }
 
-  // ---- Soucoupe : à ~10 cm du curseur, réagit lentement ----
-  const idle = !mouse.seen || now - mouse.last > IDLE_DELAY
-  const prevX = ufo.x
-  let tx, ty, ease
-  if (idle) {
-    // Rejoint l'astronaute (ou l'attend au bord de l'écran quand il est caché)
-    const ax = clamp(astro.x, ufo.w, vw - ufo.w)
-    const ay = clamp(astro.y, ufo.h, vh - ufo.h)
-    tx = ax + Math.cos(t * 0.7) * (astro.w * 1.4 + ufo.w * 0.35)
-    ty = ay - astro.h * 0.9 + Math.sin(t * 0.7) * astro.h * 0.4
-    ease = 0.018
-  } else {
-    // 10 cm ≈ 378 px CSS, réduit sur les petits écrans
-    const dist = Math.min(UFO_DISTANCE_CM * 37.8, vw * 0.28)
-    const dx = ufo.x - mouse.x
-    const dy = ufo.y - mouse.y
-    const len = Math.hypot(dx, dy) || 1
-    tx = mouse.x + (dx / len) * dist
-    ty = mouse.y + (dy / len) * dist
-    ease = 0.025
-  }
-  tx = clamp(tx, ufo.w / 2, vw - ufo.w / 2)
-  ty = clamp(ty, ufo.h / 2, vh - ufo.h / 2)
-  ufo.x += (tx - ufo.x) * ease * dt
-  ufo.y += (ty - ufo.y) * ease * dt
-  ufo.vx += ((ufo.x - prevX) / dt - ufo.vx) * 0.1
-  ufo.tilt += (clamp(ufo.vx * 4, -22, 22) - ufo.tilt) * 0.08 * dt
-  const hover = Math.sin(t * 2.1) * 5 * unit
-  ufoEl.value.style.transform =
-    `translate3d(${ufo.x - ufo.w / 2}px, ${ufo.y - ufo.h / 2 + hover}px, 0) rotate(${ufo.tilt}deg)`
-
   raf = requestAnimationFrame(tick)
 }
 
@@ -151,8 +110,6 @@ onMounted(() => {
   astro.x = vw * (astro.dir > 0 ? 0.25 : 0.75)
   astro.y = vh * 0.6
   pickHeight(performance.now())
-  ufo.x = vw * 0.75
-  ufo.y = vh * 0.3
   mouse.x = vw / 2
   mouse.y = vh / 2
   window.addEventListener('resize', measure)

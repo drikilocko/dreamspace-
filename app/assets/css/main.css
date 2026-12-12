@@ -4,10 +4,16 @@
   --bc: rgb(0, 0, 0);
   --tc: rgb(247, 247, 247);
   --size-canvas: 1536;
+  /* Section 1 : groupe logo + phrase centré dans l'écran (en unités --spacing).
+     --hero-shift : de combien le centre du logo remonte ; --tagline-top : haut de la phrase sous le centre.
+     Ordinateur : logo 119 de haut, écart 30, phrase 99 -> (30 + 99) / 2 = 64.5, et la phrase commence à -64.5 + 119 / 2 + 30 = 25. */
+  --hero-shift: 64.5;
+  --tagline-top: 25;
 }
 
 @media (max-width: 767px) {
-  :root { --size-canvas: 390; }
+  /* mobile : logo 98 de haut, écart 22, phrase 100 */
+  :root { --size-canvas: 390; --hero-shift: 61; --tagline-top: 10; }
 }
 
 @theme {
