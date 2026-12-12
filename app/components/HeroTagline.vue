@@ -1,13 +1,12 @@
 <template>
   <!-- Phrase sous le logo : 4 phrases qui se succèdent (toutes les 15 s), lettre par lettre -->
   <div class="tagline" :style="{ '--cycle': CYCLE + 'ms' }">
-    <p class="sr-only">{{ PHRASES[index].text.replace(/\*/g, '') }}</p>
+    <p class="sr-only">{{ PHRASES[index].join(' ') }}</p>
     <Transition :duration="{ enter: enterMs, leave: leaveMs }" mode="out-in">
-      <p :key="index" class="line" aria-hidden="true"><span>
-        <template v-for="(w, wi) in words" :key="wi">
-          <span class="word" :class="{ hl: w.hl }"><span v-for="c in w.chars" :key="c.i" class="ch" :style="{ '--i': c.i }">{{ c.c }}</span></span>{{ ' ' }}
-        </template>
-      </span></p>
+      <!-- toujours deux lignes -->
+      <p :key="index" class="line" aria-hidden="true">
+        <span v-for="(row, ri) in rows" :key="ri" class="row"><span v-for="c in row" :key="c.i" class="ch" :style="{ '--i': c.i, '--j': c.j }">{{ c.c }}</span></span>
+      </p>
     </Transition>
     <!-- progression jusqu'à la phrase suivante + numéro -->
     <div class="meta" aria-hidden="true">
@@ -19,12 +18,12 @@
 </template>
 
 <script setup>
-// Les mots entre *étoiles* sont mis en valeur (dégradé lune → soucoupe)
+// Chaque phrase tient sur deux lignes
 const PHRASES = [
-  { text: 'Le premier studio créatif d’Afrique à mettre vos idées *en orbite.*' },
-  { text: 'Vos clients lèvent les yeux : nous dessinons *ce qui brille.*' },
-  { text: 'Un dévouement absolu au design, pixel après pixel, *étoile après étoile.*' },
-  { text: 'Du rêve au lancement, nous propulsons votre marque *au-delà des étoiles.*' },
+  ['Premier studio créatif d’Afrique', 'vos idées en orbite'],
+  ['Vos clients lèvent les yeux', 'nous dessinons ce qui brille'],
+  ['Un dévouement total au design', 'pixel après pixel'],
+  ['Du rêve au lancement', 'au-delà des étoiles'],
 ]
 const CYCLE = 15_000 // durée d'une phrase
 const STAGGER = 22 // décalage entre deux lettres (ms)
@@ -32,19 +31,12 @@ const STAGGER = 22 // décalage entre deux lettres (ms)
 const index = ref(0)
 const preloading = useState('preloading', () => false)
 
-// découpe : mots (insécables) puis lettres, avec un numéro par lettre pour le décalage
-const words = computed(() => {
+// découpe en lettres, avec un numéro par lettre pour le décalage
+const rows = computed(() => {
   let i = 0
-  let hl = false
-  return PHRASES[index.value].text.split(' ').map(raw => {
-    const starts = raw.startsWith('*')
-    if (starts) hl = true
-    const word = { hl, chars: [...raw.replace(/\*/g, '')].map(c => ({ c, i: i++ })) }
-    if (raw.endsWith('*') || raw.endsWith('*.')) hl = false
-    return word
-  })
+  return PHRASES[index.value].map(line => [...line].map((c, j) => ({ c: c === ' ' ? '\u00a0' : c, i: i++, j })))
 })
-const count = computed(() => words.value.reduce((n, w) => n + w.chars.length, 0))
+const count = computed(() => rows.value.reduce((n, r) => n + r.length, 0))
 const enterMs = computed(() => 1100 + count.value * STAGGER)
 const leaveMs = computed(() => 500 + count.value * 8)
 
@@ -67,28 +59,15 @@ onBeforeUnmount(() => clearInterval(timer))
   text-align: center;
 }
 .line {
-  height: calc(var(--spacing) * 26 * 1.3 * 2); /* 2 lignes réservées : le bloc ne saute pas */
+  font-family: 'Orbitron', var(--font-sans);
+  font-weight: 800;
   font-size: calc(var(--spacing) * 26);
-  line-height: 1.3;
-  font-weight: 300;
-  letter-spacing: -0.015em;
-  /* texte centré verticalement dans les lignes réservées */
-  display: grid;
-  place-content: center;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  text-transform: uppercase;
 }
-.line > span { text-wrap: balance; }
-.word { display: inline-block; white-space: nowrap; }
+.row { display: block; white-space: nowrap; }
 .ch { display: inline-block; will-change: transform, opacity; }
-.hl .ch {
-  /* dégradé posé sur chaque lettre, étalé sur la largeur du mot */
-  background: linear-gradient(100deg, #c3a9f2, #8a72e6 45%, #8fe3ff);
-  background-size: 400% 100%;
-  background-position: calc(var(--i) * 4%) 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 400;
-}
 
 /* entrée : chaque lettre monte, se redresse et s'allume, l'une après l'autre */
 .v-enter-active .ch {
@@ -126,7 +105,7 @@ onBeforeUnmount(() => clearInterval(timer))
 .fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #a184d6, #5fd0f5);
+  background: #fff;
   transform-origin: left;
   animation: fill var(--cycle) linear both;
 }
@@ -135,7 +114,7 @@ html.is-loading .fill, html.is-loading .ch { animation-play-state: paused; }
 
 @media (max-width: 767px) {
   .tagline { width: calc(var(--spacing) * 330); }
-  .line { font-size: calc(var(--spacing) * 19); height: calc(var(--spacing) * 19 * 1.3 * 3); }
+  .line { font-size: calc(var(--spacing) * 14); }
   .meta { margin-top: calc(var(--spacing) * 14); font-size: calc(var(--spacing) * 10); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap'
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Orbitron:wght@700;800&display=swap'
 import tailwindcss from '@tailwindcss/vite'
 import { projects as localProjects } from './app/data/projects.js'
 
@@ -36,9 +36,10 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon-180.png' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        // police chargée sans bloquer le premier affichage (FCP) : texte d'abord en police système, puis Inter Tight
+        // polices (display=swap : le texte s'affiche tout de suite, puis passe en Inter Tight / Orbitron).
+        // Le chargement « media=print + onload » ne marchait pas : l'onload est perdu à l'hydratation.
         { rel: 'preload', as: 'style', href: FONT_CSS },
-        { rel: 'stylesheet', href: FONT_CSS, media: 'print', onload: "this.media='all'" },
+        { rel: 'stylesheet', href: FONT_CSS },
       ],
     },
   },
