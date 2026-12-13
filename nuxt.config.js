@@ -18,6 +18,8 @@ export default defineNuxtConfig({
       siteName: 'Dreamspace',
       tagline: 'Studio créatif indépendant',
       contactEmail: process.env.NUXT_PUBLIC_CONTACT_EMAIL || 'contact@exemple.com',
+      // numéro WhatsApp du bouton « Parlons-en / Let's talk »
+      contactPhone: process.env.NUXT_PUBLIC_CONTACT_PHONE || '+22890290081',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
       sanity: { projectId, dataset, apiVersion },
     },

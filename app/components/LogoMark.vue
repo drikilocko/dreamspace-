@@ -82,13 +82,13 @@ function onPlaying() {
   speed()
 }
 
-// Le logo de l'accueil ne tourne que s'il est visible au centre : en pause quand il est rangé
-// dans la barre (on parcourt les réalisations), sous un projet ouvert ou dans un onglet caché.
+// Le logo de l'accueil tourne aussi une fois rangé dans la barre ;
+// en pause seulement sous un projet ouvert (la barre est alors cachée) ou dans un onglet caché.
 const route = useRoute()
 function syncPlayback() {
   const v = videoEl.value
   if (!v || !playing.value || !props.priority) return
-  const visible = route.path === '/' && window.scrollY < window.innerHeight * 0.45 && !document.hidden
+  const visible = route.path === '/' && !document.hidden
   if (visible && v.paused) v.play().catch(() => {})
   else if (!visible && !v.paused) v.pause()
 }

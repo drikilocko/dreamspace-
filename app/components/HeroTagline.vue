@@ -14,8 +14,8 @@
       <span class="bar"><span :key="index" class="fill" /></span>
       <span class="num opacity-50">{{ String(phrases.length).padStart(2, '0') }}</span>
     </div>
-    <!-- Appel à l'action -->
-    <a :href="`mailto:${contactEmail}`" class="talk">
+    <!-- Appel à l'action : discussion WhatsApp avec un message déjà écrit -->
+    <a :href="whatsapp" target="_blank" rel="noopener" class="talk">
       <span>{{ t.talk }}</span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
@@ -43,7 +43,8 @@ const STAGGER = 22 // décalage entre deux lettres (ms)
 
 const index = ref(0)
 const { lang, t } = useLang()
-const { contactEmail } = useRuntimeConfig().public
+const { contactPhone } = useRuntimeConfig().public
+const whatsapp = computed(() => `https://wa.me/${contactPhone.replace(/\D/g, '')}?text=${encodeURIComponent(t.value.talkMessage)}`)
 const phrases = computed(() => PHRASES[lang.value])
 const preloading = useState('preloading', () => false)
 

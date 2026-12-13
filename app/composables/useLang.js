@@ -6,6 +6,7 @@ export const UI = {
   fr: {
     tagline: 'Studio créatif indépendant',
     talk: 'Parlons-en',
+    talkMessage: 'Bonjour Dreamspace, j’aimerais parler de mon projet.',
     back: 'Retour',
     backLabel: 'Retour aux projets',
     role: 'Rôle',
@@ -19,6 +20,7 @@ export const UI = {
   en: {
     tagline: 'Independent creative studio',
     talk: 'Let’s talk',
+    talkMessage: 'Hello Dreamspace, I’d like to talk about my project.',
     back: 'Back',
     backLabel: 'Back to projects',
     role: 'Role',
