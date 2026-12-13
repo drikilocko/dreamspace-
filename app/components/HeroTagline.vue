@@ -1,10 +1,10 @@
 <template>
   <!-- Phrase sous le logo : 4 phrases qui se succèdent (toutes les 15 s), lettre par lettre -->
   <div class="tagline" :style="{ '--cycle': CYCLE + 'ms' }">
-    <p class="sr-only">{{ PHRASES[index].join(' ') }}</p>
+    <p class="sr-only">{{ phrases[index].join(' ') }}</p>
     <Transition :duration="{ enter: enterMs, leave: leaveMs }" mode="out-in">
       <!-- toujours deux lignes -->
-      <p :key="index" class="line" aria-hidden="true">
+      <p :key="lang + index" class="line" aria-hidden="true">
         <span v-for="(row, ri) in rows" :key="ri" class="row"><span v-for="c in row" :key="c.i" class="ch" :style="{ '--i': c.i, '--j': c.j }">{{ c.c }}</span></span>
       </p>
     </Transition>
@@ -12,29 +12,45 @@
     <div class="meta" aria-hidden="true">
       <span class="num">{{ String(index + 1).padStart(2, '0') }}</span>
       <span class="bar"><span :key="index" class="fill" /></span>
-      <span class="num opacity-50">{{ String(PHRASES.length).padStart(2, '0') }}</span>
+      <span class="num opacity-50">{{ String(phrases.length).padStart(2, '0') }}</span>
     </div>
+    <!-- Appel à l'action -->
+    <a :href="`mailto:${contactEmail}`" class="talk">
+      <span>{{ t.talk }}</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
   </div>
 </template>
 
 <script setup>
-// Chaque phrase tient sur deux lignes
-const PHRASES = [
-  ['Premier studio créatif d’Afrique', 'vos idées en orbite'],
-  ['Vos clients lèvent les yeux', 'nous dessinons ce qui brille'],
-  ['Un dévouement total au design', 'pixel après pixel'],
-  ['Du rêve au lancement', 'au-delà des étoiles'],
-]
+// Chaque phrase tient sur deux lignes (30 caractères max par ligne, sinon débordement sur mobile)
+const PHRASES = {
+  fr: [
+    ['Votre marque mérite', 'd’être vue depuis l’espace'],
+    ['Premier studio d’Afrique', 'à viser au-delà des étoiles'],
+    ['Des sites qui captivent', 'des clients qui reviennent'],
+    ['Un design pensé au pixel', 'pour faire décoller vos ventes'],
+  ],
+  en: [
+    ['Your brand deserves', 'to be seen from space'],
+    ['Africa’s first studio', 'aiming beyond the stars'],
+    ['Websites that captivate', 'clients who keep coming back'],
+    ['Pixel-perfect design', 'built to launch your sales'],
+  ],
+}
 const CYCLE = 15_000 // durée d'une phrase
 const STAGGER = 22 // décalage entre deux lettres (ms)
 
 const index = ref(0)
+const { lang, t } = useLang()
+const { contactEmail } = useRuntimeConfig().public
+const phrases = computed(() => PHRASES[lang.value])
 const preloading = useState('preloading', () => false)
 
 // découpe en lettres, avec un numéro par lettre pour le décalage
 const rows = computed(() => {
   let i = 0
-  return PHRASES[index.value].map(line => [...line].map((c, j) => ({ c: c === ' ' ? '\u00a0' : c, i: i++, j })))
+  return phrases.value[index.value].map(line => [...line].map((c, j) => ({ c: c === ' ' ? '\u00a0' : c, i: i++, j })))
 })
 const count = computed(() => rows.value.reduce((n, r) => n + r.length, 0))
 const enterMs = computed(() => 1100 + count.value * STAGGER)
@@ -42,7 +58,7 @@ const leaveMs = computed(() => 500 + count.value * 8)
 
 let timer = 0
 function next() {
-  index.value = (index.value + 1) % PHRASES.length
+  index.value = (index.value + 1) % phrases.value.length
 }
 onMounted(() => {
   // le compte à rebours démarre à l'ouverture du préchargeur
@@ -112,7 +128,31 @@ onBeforeUnmount(() => clearInterval(timer))
 @keyframes fill { from { transform: scaleX(0); } }
 html.is-loading .fill, html.is-loading .ch { animation-play-state: paused; }
 
+/* bouton « Parlons-en / Let's talk » */
+.talk {
+  pointer-events: auto;
+  margin-top: calc(var(--spacing) * 26);
+  display: inline-flex;
+  align-items: center;
+  gap: .9em;
+  padding: 1em 1.9em;
+  border: 1px solid rgb(255 255 255 / .35);
+  border-radius: 999px;
+  font-family: 'Orbitron', var(--font-sans);
+  font-weight: 700;
+  font-size: calc(var(--spacing) * 13);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  background: rgb(0 0 0 / .35);
+  backdrop-filter: blur(6px);
+  transition: background-color .35s, color .35s, border-color .35s, box-shadow .35s;
+}
+.talk .arrow { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.talk:hover { background: #fff; color: #000; border-color: #fff; box-shadow: 0 0 2.2em rgb(255 255 255 / .25); }
+.talk:hover .arrow { transform: translateX(.35em); }
+
 @media (max-width: 767px) {
+  .talk { margin-top: calc(var(--spacing) * 20); font-size: calc(var(--spacing) * 11); }
   .tagline { width: calc(var(--spacing) * 330); }
   .line { font-size: calc(var(--spacing) * 14); }
   .meta { margin-top: calc(var(--spacing) * 14); font-size: calc(var(--spacing) * 10); }

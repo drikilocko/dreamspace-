@@ -6,9 +6,9 @@
       to="/"
       @click.prevent="goBack"
       class="fixed top-[calc(var(--spacing)*72)] left-36 z-30 flex items-center gap-8 rounded-full border border-tc/25 bg-bc/50 px-20 py-10 text-[calc(var(--spacing)*13)] uppercase tracking-[0.15em] backdrop-blur-md transition-colors hover:bg-tc hover:text-bc max-md:top-[calc(var(--spacing)*62)] max-md:left-16 max-md:px-14 max-md:py-8 max-md:text-[calc(var(--spacing)*11)]"
-      aria-label="Retour aux projets"
+      :aria-label="t.backLabel"
     >
-      <span aria-hidden="true">←</span> Retour
+      <span aria-hidden="true">←</span> {{ t.back }}
     </NuxtLink>
 
     <!-- Le héros est rendu par le slider WebGL en arrière-plan -->
@@ -33,19 +33,19 @@
       <div class="grid grid-cols-12 gap-x-24 gap-y-48 max-md:grid-cols-1">
         <dl class="col-span-4 space-y-28 text-[calc(var(--spacing)*14)] max-md:col-span-1 max-md:text-[calc(var(--spacing)*13)]">
           <div>
-            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">Rôle</dt>
+            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">{{ t.role }}</dt>
             <dd>{{ project.role }}</dd>
           </div>
           <div>
-            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">Année</dt>
+            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">{{ t.year }}</dt>
             <dd>{{ project.year }}</dd>
           </div>
           <div>
-            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">Catégorie</dt>
+            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">{{ t.category }}</dt>
             <dd>{{ project.category }}</dd>
           </div>
           <div v-if="project.url">
-            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">Site</dt>
+            <dt class="mb-6 uppercase tracking-[0.2em] opacity-40">{{ t.site }}</dt>
             <dd><LiveLink :url="project.url" /></dd>
           </div>
         </dl>
@@ -61,10 +61,10 @@
 
       <div class="mt-160 flex items-end justify-between border-t border-tc/15 pt-40 max-md:mt-80 max-md:flex-col max-md:items-start max-md:gap-24">
         <NuxtLink to="/" class="text-[calc(var(--spacing)*13)] uppercase tracking-[0.15em] opacity-70 transition-opacity hover:opacity-100">
-          ← Tous les projets
+          {{ t.allProjects }}
         </NuxtLink>
         <NuxtLink v-if="next" :to="`/projects/${next.slug}`" class="group text-right max-md:text-left">
-          <span class="block text-[calc(var(--spacing)*12)] uppercase tracking-[0.2em] opacity-40">Projet suivant</span>
+          <span class="block text-[calc(var(--spacing)*12)] uppercase tracking-[0.2em] opacity-40">{{ t.nextProject }}</span>
           <span class="block text-[calc(var(--spacing)*64)] leading-none font-light tracking-[-0.02em] transition-opacity group-hover:opacity-60 max-md:text-[calc(var(--spacing)*36)]">
             {{ next.title }}
           </span>
@@ -78,11 +78,15 @@
 import { projectShareImage, projectSummary } from '~/composables/useSeo'
 import { popupScroll } from '~/composables/popupScroll'
 import { carouselAnchor } from '~/composables/useConfig'
+import { localize } from '~/composables/useLang'
 import 'lenis/dist/lenis.css'
 
 const { siteName } = useRuntimeConfig().public
 const { projects } = useProjects()
-const { activeProject: project, activeIndex } = useActiveProject()
+const { activeProject: rawProject, activeIndex } = useActiveProject()
+// textes et projet dans la langue choisie (FR / EN)
+const { lang, t } = useLang()
+const project = computed(() => localize(rawProject.value, lang.value))
 
 // Retour : on remonte d'abord en douceur jusqu'à l'image du projet (dans le pop-up),
 // puis on revient à l'accueil, resté calé sur le carrousel : la carte s'y referme.

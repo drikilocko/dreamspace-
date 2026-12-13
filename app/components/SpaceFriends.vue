@@ -11,6 +11,8 @@ const props = defineProps({ active: { type: Boolean, default: true } })
 // un peu de la hauteur du curseur. Arrivé au bord, il sort, reste invisible
 // ASTRO_HIDDEN ms (le temps de se retourner), puis revient dans l'autre sens.
 const ASTRO_HIDDEN = 8_000
+// Première apparition : 2 minutes après l'arrivée sur le site
+const ASTRO_FIRST = 120_000
 
 const astroEl = useTemplateRef('astroImg')
 
@@ -107,9 +109,9 @@ function tick(now) {
 onMounted(() => {
   measure()
   astro.dir = Math.random() < 0.5 ? 1 : -1
-  astro.x = vw * (astro.dir > 0 ? 0.25 : 0.75)
-  astro.y = vh * 0.6
-  pickHeight(performance.now())
+  // caché au départ : il entre par un bord de l'écran au bout de ASTRO_FIRST ms
+  astro.hiddenUntil = performance.now() + ASTRO_FIRST
+  if (astroEl.value) astroEl.value.style.visibility = 'hidden'
   mouse.x = vw / 2
   mouse.y = vh / 2
   window.addEventListener('resize', measure)

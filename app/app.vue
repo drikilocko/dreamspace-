@@ -20,6 +20,7 @@
 
 <script setup>
 import { carouselAnchor } from '~/composables/useConfig'
+import { restoreLang } from '~/composables/useLang'
 const { siteName } = useRuntimeConfig().public
 const { projects } = useProjects()
 const { activeIndex } = useActiveProject()
@@ -29,6 +30,11 @@ const isHome = computed(() => route.path === '/')
 const anchor = ref(carouselAnchor())
 const onResize = () => (anchor.value = carouselAnchor())
 onMounted(() => { onResize(); window.addEventListener('resize', onResize) })
+
+// langue (FR / EN) : choix enregistré, et attribut lang de la page
+const { lang } = useLang()
+onMounted(() => restoreLang(lang))
+useHead({ htmlAttrs: { lang } })
 onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 const sliderIndex = useState('sliderIndex', () => 0)
 const sliderProgress = useState('sliderProgress', () => 0)

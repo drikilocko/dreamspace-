@@ -1,5 +1,6 @@
 // Tes projets. "image" = capture placée dans /public/images, "url" = site en ligne.
 // Vérifie et ajuste les champs year, role et description.
+// "en" = textes en anglais (bouton FR / EN de la barre de navigation).
 // photos du carrousel : /images/gallery/<slug>/1.webp … n.webp
 const shots = (slug, n) => Array.from({ length: n }, (_, i) => `/images/gallery/${slug}/${i + 1}.webp`)
 
@@ -16,6 +17,12 @@ export const projects = [
     description: 'Un site vitrine immersif pour une marbrerie africaine, porté par une vidéo plein écran, la présentation des projets, des services et du catalogue de marbres.',
     role: 'Design & Développement web',
     colors: ['#2b2420', '#8a6a52', '#e9e4de'],
+    en: {
+      category: "Showcase website",
+      summary: "The website of Artech marble works: building, furniture and monuments.",
+      description: "An immersive showcase site for an African marble company, driven by a full-screen video, with its projects, services and marble catalogue.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'made-in-lo',
@@ -29,6 +36,12 @@ export const projects = [
     description: 'Un site de marque épuré, centré sur le produit : typographie géante, mannequin détouré et accès direct à la boutique.',
     role: 'Design & Développement web',
     colors: ['#f6efe4', '#b5b5b5', '#1e2a4a'],
+    en: {
+      category: "E-commerce · Streetwear",
+      summary: "A showcase for the streetwear brand Made in Lo.",
+      description: "A clean, product-first brand site: giant typography, a cut-out model and direct access to the shop.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'ntcl',
@@ -42,6 +55,12 @@ export const projects = [
     description: 'Le site d’une entreprise de fret maritime, aérien et routier : suivi en temps réel, dédouanement et demande de devis, dans une interface bilingue.',
     role: 'Design & Développement web',
     colors: ['#0b1d26', '#c2562b', '#e8eef0'],
+    en: {
+      category: "Corporate website · Logistics",
+      summary: "Built for the oceans. Reliable in the air.",
+      description: "The website of a sea, air and road freight company: real-time tracking, customs clearance and quote requests, in a bilingual interface.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'sprukfield',
@@ -55,6 +74,12 @@ export const projects = [
     description: 'Le site d’un groupe pharmaceutique : R&D, conformité qualité, production intelligente et logistique mondiale, avec ses filiales et sa vision.',
     role: 'Design & Développement web',
     colors: ['#6cbdf0', '#1f4fa0', '#f2f5f8'],
+    en: {
+      category: "Corporate website · Pharmaceutical",
+      summary: "Precise science and strategies that save lives.",
+      description: "The website of a pharmaceutical group: R&D, quality compliance, smart manufacturing and global logistics, with its subsidiaries and vision.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'fondation-sea',
@@ -68,6 +93,12 @@ export const projects = [
     description: 'Le site de la SEA Foundation, par les jeunes et pour les jeunes : actions, inscriptions, actualités et vidéos des missions sur le terrain.',
     role: 'Design & Développement web',
     colors: ['#1f2a22', '#c9b458', '#eef0e6'],
+    en: {
+      category: "Foundation · Non-profit",
+      summary: "Tomorrow’s Africa starts with us.",
+      description: "The website of the SEA Foundation, by young people for young people: actions, sign-ups, news and videos of field missions.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'coco-miracles',
@@ -81,6 +112,12 @@ export const projects = [
     description: 'Le site d’une maison événementielle haut de gamme : dîners de gala, mariages d’exception et célébrations privées, présentés dans une ambiance feutrée et dorée.',
     role: 'Design & Développement web',
     colors: ['#1c1510', '#c9a86a', '#f5efe4'],
+    en: {
+      category: "Events · Luxury",
+      summary: "An African event house of high distinction.",
+      description: "The website of a high-end event house: gala dinners, exceptional weddings and private celebrations, presented in a soft, golden atmosphere.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'vicki-studio',
@@ -94,6 +131,12 @@ export const projects = [
     description: 'L’expérience audiovisuelle d’un studio de rue : écran d’initialisation, typographie massive et sessions live, pensée par des artistes pour des artistes.',
     role: 'Design & Développement web',
     colors: ['#000000', '#f26b1d', '#ffffff'],
+    en: {
+      category: "Recording studio · Music",
+      summary: "From raw sound to sonic identity.",
+      description: "The audiovisual experience of a street studio: boot screen, massive typography and live sessions, made by artists for artists.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'sbpl',
@@ -106,6 +149,12 @@ export const projects = [
     description: 'Le site de SBPL, garage de prestige : écran d’entrée en néon, services, boutique de pièces et entretien, dans une ambiance sombre et rouge.',
     role: 'Design & Développement web',
     colors: ['#0a0a0a', '#e10600', '#ffffff'],
+    en: {
+      category: "Car garage · Maintenance",
+      summary: "The leader in car maintenance in Benin.",
+      description: "The website of SBPL, a prestige garage: neon intro screen, services, parts shop and servicing, in a dark red atmosphere.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'lydluxe',
@@ -118,6 +167,12 @@ export const projects = [
     description: 'Boutique de bijoux Lydluxe : écran d’ouverture, collection pièce par pièce en plein écran (colliers, bagues, bracelets) et filtres par catégorie.',
     role: 'Design & Développement web',
     colors: ['#f7f3ee', '#b08d57', '#1d1d1b'],
+    en: {
+      category: "Jewellery · E-commerce",
+      summary: "Jewellery presented as works of art.",
+      description: "The Lydluxe jewellery shop: opening screen, a full-screen collection piece by piece (necklaces, rings, bracelets) and category filters.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'veloute',
@@ -130,6 +185,12 @@ export const projects = [
     description: 'Galerie Vicentia, mobilier et design d’exception : intérieurs chaleureux, sélection exclusive de pièces et présentation produit épurée.',
     role: 'Design & Développement web',
     colors: ['#f8f6f2', '#0d2340', '#b4875a'],
+    en: {
+      category: "Furniture & Design",
+      summary: "The Soul of the Home.",
+      description: "Galerie Vicentia, exceptional furniture and design: warm interiors, an exclusive selection of pieces and a clean product presentation.",
+      role: 'Design & Web Development',
+    },
   },
   {
     slug: 'insalon',
@@ -143,5 +204,11 @@ export const projects = [
     description: 'Site du salon In Salon Beauty : galerie de réalisations filtrable (tresses, coupes, ongles, cils), grille tarifaire, avis clientes et prise de rendez-vous.',
     role: 'Design & Développement web',
     colors: ['#0b0b0b', '#f4efe6', '#c9a45c'],
+    en: {
+      category: "Beauty · Hair salon",
+      summary: "Your beauty, enhanced with care.",
+      description: "The In Salon Beauty website: a filterable gallery of work (braids, cuts, nails, lashes), price list, client reviews and appointment booking.",
+      role: 'Design & Web Development',
+    },
   },
 ]
