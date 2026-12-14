@@ -211,4 +211,23 @@ export const projects = [
       role: 'Design & Web Development',
     },
   },
+  {
+    slug: 'jersey',
+    gallery: shots('jersey', 5),
+    title: 'SEA Jersey',
+    image: '/images/jersey.webp',
+    url: 'https://jersey-virid.vercel.app/',
+    year: '2026',
+    category: 'E-commerce · Football',
+    summary: 'Des maillots signés à la main par Emmanuel Adebayor.',
+    description: 'La boutique de maillots de la SEA Foundation : maillots signés par Sheyi Emmanuel Adebayor, personnalisation, galerie de carrière, réservation d’expériences VIP, en français et en anglais.',
+    role: 'Design & Développement web',
+    colors: ['#ffffff', '#1f7a4d', '#e8c04a'],
+    en: {
+      category: 'E-commerce · Football',
+      summary: 'Jerseys signed by hand by Emmanuel Adebayor.',
+      description: 'The SEA Foundation jersey shop: jerseys signed by Sheyi Emmanuel Adebayor, customisation, a career gallery and VIP experience booking, in French and English.',
+      role: 'Design & Web Development',
+    },
+  },
 ]
