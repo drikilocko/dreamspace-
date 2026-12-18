@@ -105,16 +105,8 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: auto 0 0;
   display: none;
-  height: min(72svh, 800px);
+  height: min(56svh, 620px);
   overflow: hidden;
-}
-.final-scene::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: 24%;
-  background: linear-gradient(to bottom, var(--bc), transparent);
-  content: '';
 }
 .final-scene img {
   display: block;
