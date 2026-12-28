@@ -2,12 +2,16 @@
 // Vérifie et ajuste les champs year, role et description.
 // "en" = textes en anglais (bouton FR / EN de la barre de navigation).
 // photos du carrousel : /images/gallery/<slug>/1.webp … n.webp
-const shots = (slug, n) => Array.from({ length: n }, (_, i) => `/images/gallery/${slug}/${i + 1}.webp`)
+// skip = numéros des photos écartées (doublons de la couverture, pieds de page, formulaires,
+// écrans de chargement, captures prises en pleine transition) : les fichiers restent sur le disque.
+const shots = (slug, n, skip = []) => Array.from({ length: n }, (_, i) => i + 1)
+  .filter(k => !skip.includes(k))
+  .map(k => `/images/gallery/${slug}/${k}.webp`)
 
 export const projects = [
   {
     slug: 'artech',
-    gallery: shots('artech', 25),
+    gallery: shots('artech', 25, [1, 6, 7, 8, 9, 12, 13, 19, 20, 21, 22, 23, 24, 25]),
     title: 'Artech',
     url: 'https://www.artechmarbrerieafrica.com/',
     image: '/images/artech.webp',
@@ -26,7 +30,7 @@ export const projects = [
   },
   {
     slug: 'made-in-lo',
-    gallery: shots('made-in-lo', 14),
+    gallery: shots('made-in-lo', 14, [1, 2, 3, 13, 14]),
     title: 'Made in Lo',
     url: 'https://madeinlo.vercel.app/',
     image: '/images/madeinlo.webp',
@@ -45,7 +49,7 @@ export const projects = [
   },
   {
     slug: 'ntcl',
-    gallery: shots('ntcl', 7),
+    gallery: shots('ntcl', 7, [1, 7]),
     title: 'NTCL',
     url: 'https://jojo-tau-beryl.vercel.app/',
     image: '/images/jojo.webp',
@@ -64,7 +68,7 @@ export const projects = [
   },
   {
     slug: 'sprukfield',
-    gallery: shots('sprukfield', 20),
+    gallery: shots('sprukfield', 20, [1, 7, 8, 10, 12, 14, 18, 19, 20]),
     title: 'Sprukfield',
     url: 'https://sprukfield.netlify.app/',
     image: '/images/sprukfield.webp',
@@ -82,27 +86,8 @@ export const projects = [
     },
   },
   {
-    slug: 'fondation-sea',
-    gallery: shots('fondation-sea', 9),
-    title: 'Fondation SEA',
-    url: 'https://dev.fondationsea.org/',
-    image: '/images/fondationsea.webp',
-    year: '2026',
-    category: 'Fondation · Associatif',
-    summary: 'L’Afrique de demain commence avec nous.',
-    description: 'Le site de la SEA Foundation, par les jeunes et pour les jeunes : actions, inscriptions, actualités et vidéos des missions sur le terrain.',
-    role: 'Design & Développement web',
-    colors: ['#1f2a22', '#c9b458', '#eef0e6'],
-    en: {
-      category: "Foundation · Non-profit",
-      summary: "Tomorrow’s Africa starts with us.",
-      description: "The website of the SEA Foundation, by young people for young people: actions, sign-ups, news and videos of field missions.",
-      role: 'Design & Web Development',
-    },
-  },
-  {
     slug: 'coco-miracles',
-    gallery: shots('coco-miracles', 18),
+    gallery: shots('coco-miracles', 18, [1, 13, 17, 18]),
     title: 'Coco Miracles',
     url: 'https://www.cocomiracles.org/',
     image: '/images/cocomiracles.webp',
@@ -121,7 +106,7 @@ export const projects = [
   },
   {
     slug: 'vicki-studio',
-    gallery: shots('vicki-studio', 14),
+    gallery: shots('vicki-studio', 14, [1, 6, 8, 11, 12, 14]),
     title: 'Vicki Studio',
     url: 'https://viqtoriozstudio.vercel.app/',
     image: '/images/viqtorioz.webp',
@@ -140,7 +125,7 @@ export const projects = [
   },
   {
     slug: 'sbpl',
-    gallery: shots('sbpl', 16),
+    gallery: shots('sbpl', 16, [1, 2, 3, 4, 8, 9, 10, 14, 15, 16]),
     title: 'SBPL',
     image: '/images/sbpl.webp',
     year: '2026',
@@ -158,9 +143,9 @@ export const projects = [
   },
   {
     slug: 'lydluxe',
-    gallery: shots('lydluxe', 17),
+    gallery: shots('lydluxe', 17, [2, 3, 6, 8, 11, 13, 15, 16, 17]),
     title: 'Lydluxe',
-    image: '/images/lydluxe.webp',
+    image: '/images/gallery/lydluxe/12.webp',
     year: '2026',
     category: 'Bijouterie · E-commerce',
     summary: 'Des bijoux présentés comme des œuvres.',
@@ -176,7 +161,7 @@ export const projects = [
   },
   {
     slug: 'veloute',
-    gallery: shots('veloute', 7),
+    gallery: shots('veloute', 7, [1, 2, 3, 5, 6, 7]),
     title: 'Galerie Vicentia',
     image: '/images/veloute.webp',
     year: '2026',
@@ -208,25 +193,6 @@ export const projects = [
       category: "Beauty · Hair salon",
       summary: "Your beauty, enhanced with care.",
       description: "The In Salon Beauty website: a filterable gallery of work (braids, cuts, nails, lashes), price list, client reviews and appointment booking.",
-      role: 'Design & Web Development',
-    },
-  },
-  {
-    slug: 'jersey',
-    gallery: shots('jersey', 5),
-    title: 'SEA Jersey',
-    image: '/images/jersey.webp',
-    url: 'https://jersey-virid.vercel.app/',
-    year: '2026',
-    category: 'E-commerce · Football',
-    summary: 'Des maillots signés à la main par Emmanuel Adebayor.',
-    description: 'La boutique de maillots de la SEA Foundation : maillots signés par Sheyi Emmanuel Adebayor, personnalisation, galerie de carrière, réservation d’expériences VIP, en français et en anglais.',
-    role: 'Design & Développement web',
-    colors: ['#ffffff', '#1f7a4d', '#e8c04a'],
-    en: {
-      category: 'E-commerce · Football',
-      summary: 'Jerseys signed by hand by Emmanuel Adebayor.',
-      description: 'The SEA Foundation jersey shop: jerseys signed by Sheyi Emmanuel Adebayor, customisation, a career gallery and VIP experience booking, in French and English.',
       role: 'Design & Web Development',
     },
   },

@@ -30,12 +30,9 @@
 
 <script setup>
 // La vidéo remplace l'image seulement si elle joue moins de VIDEO_BUDGET ms après son lancement
-// (sinon on garde l'image). Vitesse x4 sur les 10 % du début, x3 à partir de 75 %.
+// (sinon on garde l'image). Rotation à vitesse constante (vidéo à 60 images/s, boucle sans raccord visible).
 const VIDEO_BUDGET = 8_000
-const FAST_START = 0.1
-const FAST_END = 0.75
-const START_RATE = 4 // vitesse des 10 % du début
-const END_RATE = 3 // vitesse à partir de 75 %
+const RATE = 0.8 // un peu ralentie : rotation douce à l'œil
 
 const props = defineProps({ priority: { type: Boolean, default: false } })
 const { siteName } = useRuntimeConfig().public
@@ -72,14 +69,8 @@ function onPlaying() {
   if (!v || playing.value || !useVideo.value) return
   clearTimeout(giveUp)
   playing.value = true
+  v.playbackRate = RATE
   syncPlayback()
-  const speed = () => {
-    const p = v.duration ? v.currentTime / v.duration : 0
-    const rate = p < FAST_START ? START_RATE : p >= FAST_END ? END_RATE : 1
-    if (v.playbackRate !== rate) v.playbackRate = rate
-    raf = requestAnimationFrame(speed)
-  }
-  speed()
 }
 
 // Le logo de l'accueil tourne aussi une fois rangé dans la barre ;

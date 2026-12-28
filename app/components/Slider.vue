@@ -1,8 +1,7 @@
 <template>
   <canvas
     ref="canvas"
-    class="reveal-rise fixed inset-0 z-0 block h-full w-full touch-pan-y select-none"
-    style="--d: .9s"
+    class="slider-canvas fixed inset-0 z-0 block h-full w-full touch-pan-y select-none"
     :class="isOpen ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing'"
     aria-hidden="true"
   />
@@ -71,13 +70,13 @@ const fragmentShader = /* glsl */ `
     uv += uLight * 0.008 * closed;
     vec3 color = texture2D(uTexture, uv).rgb;
 
-    // Cartes latérales : assombries, carte centrale : pleine lumière
-    color *= mix(0.55, 1.0, uActive) * mix(0.35, 1.0, vShade);
+    // Cartes latérales : légèrement atténuées (fond clair), carte centrale : pleine lumière
+    color *= mix(0.78, 1.0, uActive) * mix(0.6, 1.0, vShade);
 
     // Reflet doux qui suit la souris
     vec2 lightPos = 0.5 + uLight * 0.55;
     float spec = smoothstep(0.9, 0.0, distance(vUv, lightPos));
-    color += pow(spec, 3.0) * 0.14 * uActive * closed;
+    color += pow(spec, 3.0) * 0.08 * uActive * closed;
 
     // Coins arrondis (en pixels)
     vec2 q = abs(vUv - 0.5) * uPlaneRes - (uPlaneRes * 0.5 - uRadius);
@@ -425,7 +424,7 @@ export default {
     sizes() {
       const s = SLIDE[this.isMobile ? 'mobile' : 'desktop']
       // Limite la taille pour que la carte tienne dans les écrans peu hauts
-      const u = Math.min(this.unit, (this.vh * 0.72) / s.height)
+      const u = Math.min(this.unit, (this.vh * 0.56) / s.height)
       return { width: s.width * u, height: s.height * u, step: (s.width + s.gap) * u }
     },
 
@@ -470,6 +469,8 @@ export default {
 
     onKey(e) {
       if (!this.enabled || this.heroOpenAmount > 0.5) return
+      // seulement quand rien d'autre n'a le focus (formulaire, lien, bouton…) et que le carrousel est à l'écran
+      if (e.target !== document.body || window.scrollY > this.vh * 0.5) return
       if (e.key === 'ArrowRight') this.goTo(Math.round(this.target) + 1)
       if (e.key === 'ArrowLeft') this.goTo(Math.round(this.target) - 1)
       if (e.key === 'Enter') this.$emit('open', this.projects[this.indexOf(this.target)].slug)
@@ -527,7 +528,7 @@ export default {
     },
 
     offsetY() {
-      return (this.isMobile ? 0 : -14) * this.unit
+      return (this.isMobile ? -10 : -34) * this.unit
     },
 
     emitChange() {
@@ -616,7 +617,8 @@ export default {
       const stale = now - (this.lastRenderAt || 0) > 500
       const changed = forceRender || stale || !this.lastState || state.some((v, i) => Math.abs(v - this.lastState[i]) > 0.0002)
       // Carrousel hors de l'écran (plus bas dans la page) : rien à dessiner
-      const offscreen = this.enabled && this.anchor * this.vh - window.scrollY >= this.vh
+      const shift = this.anchor * this.vh - window.scrollY
+      const offscreen = this.enabled && (shift >= this.vh || shift <= -this.vh)
       if (changed && !offscreen) {
         this.layout()
         this.renderer.render(this.scene, this.camera)
@@ -648,3 +650,9 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.slider-canvas { animation: slider-in 1s cubic-bezier(.2,.7,.2,1) .1s both; }
+@keyframes slider-in { from { opacity: 0; transform: translateY(6vh); } }
+@media (prefers-reduced-motion: reduce) { .slider-canvas { animation: none; } }
+</style>

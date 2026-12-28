@@ -3,7 +3,7 @@ export const MOTION_LERP = 0.075
 
 // Dimensions des cartes, en pixels de la maquette (--size-canvas).
 export const SLIDE = {
-  desktop: { width: 1012, height: 612, gap: 80 },
+  desktop: { width: 900, height: 545, gap: 72 },
   mobile: { width: 310, height: 200, gap: 20 },
 }
 

@@ -1,74 +1,156 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Thème corporate : fond blanc cassé chaud, encre presque noire,
+   une seule couleur signature (vert profond).
+   Pour passer en terre cuite : --accent: #B4532A; --accent-soft: #F3E4DA;
+   ------------------------------------------------------------------ */
 :root {
-  --bc: rgb(0, 0, 0);
-  --tc: rgb(247, 247, 247);
+  --bc: #F5F3EF;          /* fond */
+  --tc: #0E1116;          /* texte */
+  --muted: #6B6F76;       /* texte secondaire */
+  --line: rgba(14, 17, 22, .12);
+  --paper: #FFFFFF;       /* cartes */
+  --accent: #0F4C3A;      /* couleur signature */
+  --accent-soft: #E3ECE7;
+  --ink: #0E1116;         /* sections sombres */
+
+  /* Grille et rythme (fluides, bornés) */
+  --gutter: clamp(20px, 4vw, 64px);
+  --maxw: 1360px;
+  --section: clamp(72px, 10vw, 160px);
+
+  /* Utilisé par le carrousel WebGL et le pop-up projet (unités de maquette) */
   --size-canvas: 1536;
-  /* Section 1 : groupe logo + phrase centré dans l'écran (en unités --spacing).
-     --hero-shift : de combien le centre du logo remonte ; --tagline-top : haut de la phrase sous le centre.
-     Ordinateur : logo 119 de haut, écart 30, phrase + bouton 181 -> (30 + 181) / 2 = 105.5, et la phrase commence à -105.5 + 119 / 2 + 30 = -16. */
-  --hero-shift: 105.5;
-  --tagline-top: -16;
 }
 
 @media (max-width: 767px) {
-  /* mobile : logo 98 de haut, écart 22, phrase + bouton 129 */
-  :root { --size-canvas: 390; --hero-shift: 75.5; --tagline-top: -4.5; }
+  :root { --size-canvas: 390; }
 }
 
 @theme {
   --spacing: calc(100vw / var(--size-canvas));
-  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  /* Polices de l'app Vitola : Space Grotesk pour les titres, IBM Plex Mono pour les textes */
+  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --color-bc: var(--bc);
   --color-tc: var(--tc);
+  --color-accent: var(--accent);
 }
 
 html {
   background: var(--bc);
   color: var(--tc);
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* pas de rebond / overscroll (haut, bas, gauche, droite) ni de débordement horizontal */
-html, body { overscroll-behavior: none; overflow-x: clip; }
+html, body { overscroll-behavior-y: none; overflow-x: clip; }
 
-::selection { background: var(--tc); color: var(--bc); }
+::selection { background: var(--accent); color: #fff; }
 
-.fade-enter-active, .fade-leave-active { transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
-.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(calc(var(--spacing) * 16)); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-/* Barre de défilement verticale très fine, aux couleurs de l'espace (lune → soucoupe) */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+/* ---------------- Mise en page ---------------- */
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+.section + .section { padding-top: 0; }
+.section.ink { background: var(--ink); color: #F5F3EF; padding-top: var(--section); }
+.section.ink .muted { color: rgba(245, 243, 239, .62); }
+.section.paper { background: var(--paper); padding-top: var(--section); }
+.section.tint { background: var(--accent-soft); padding-top: var(--section); }
+/* après une section colorée, la suivante garde sa marge haute */
+.section.ink + .section, .section.paper + .section, .section.tint + .section { padding-top: var(--section); }
+
+/* ---------------- Typographie ---------------- */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .6em;
+  font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before { content: ""; width: 1.6em; height: 1px; background: currentColor; }
+.ink .eyebrow { color: #9FC7B6; }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(40px, 6.8vw, 108px);
+  line-height: .98;
+  letter-spacing: -.045em;
+}
+/* accent en italique mono, comme dans l'app */
+.display em { font-family: var(--font-sans); font-style: italic; font-weight: 400; letter-spacing: -.06em; color: var(--accent); }
+.ink .display em { color: #9FC7B6; }
+
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 4.2vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+.h3 { font-family: var(--font-display); font-size: clamp(19px, 1.6vw, 24px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.lead { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; font-weight: 400; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+/* ---------------- Boutons ---------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  height: 52px; padding: 0 26px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; letter-spacing: 0; white-space: nowrap;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background-color .3s, color .3s, border-color .3s, transform .3s;
+}
+.btn .arrow { transition: transform .3s; }
+.btn:hover .arrow { transform: translateX(4px); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #0B3A2C; }
+.btn-dark { background: var(--tc); color: var(--bc); }
+.btn-dark:hover { background: #262B33; }
+.btn-ghost { border-color: var(--line); color: var(--tc); background: transparent; }
+.btn-ghost:hover { border-color: var(--tc); }
+.ink .btn-ghost { border-color: rgba(245, 243, 239, .25); color: #F5F3EF; }
+.ink .btn-ghost:hover { border-color: #F5F3EF; }
+.ink .btn-primary { background: #F5F3EF; color: var(--ink); }
+.ink .btn-primary:hover { background: #fff; }
+
+.link-arrow {
+  display: inline-flex; align-items: center; gap: .5em; font-weight: 500;
+  border-bottom: 1px solid currentColor; padding-bottom: 2px;
+}
+.link-arrow:hover { color: var(--accent); }
+
+/* ---------------- Listes & séparateurs ---------------- */
+.rule { border-top: 1px solid var(--line); }
+.ink .rule { border-color: rgba(245, 243, 239, .14); }
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.check-list li { position: relative; padding-left: 28px; }
+.check-list li::before {
+  content: ""; position: absolute; left: 0; top: .5em; width: 14px; height: 8px;
+  border-left: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent);
+  transform: rotate(-45deg) translateY(-3px);
+}
+
+/* ---------------- Apparition au défilement (directive v-reveal) ---------------- */
+.rv { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
+
+/* ---------------- Transition de page ---------------- */
+.fade-enter-active, .fade-leave-active { transition: opacity .5s cubic-bezier(.2,.7,.2,1), transform .5s cubic-bezier(.2,.7,.2,1); }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(12px); }
+
+/* Barre de défilement fine et neutre */
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  /* 2 px visibles au centre, la bordure transparente agrandit la zone de prise */
-  border: 2px solid transparent;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #a184d6 0%, #6c55c9 50%, #5fd0f5 100%) padding-box;
-  opacity: 0.8;
-}
-::-webkit-scrollbar-thumb:hover {
-  border-width: 1px;
-  background: linear-gradient(180deg, #c3a9f2 0%, #8a72e6 50%, #8fe3ff 100%) padding-box;
-}
-::-webkit-scrollbar-corner { background: transparent; }
-/* Firefox (ne gère pas les règles ci-dessus) */
+::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: rgba(14, 17, 22, .28) padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(14, 17, 22, .5) padding-box; }
 @supports not selector(::-webkit-scrollbar) {
-  html { scrollbar-width: thin; scrollbar-color: #8a72e6 transparent; }
+  html { scrollbar-width: thin; scrollbar-color: rgba(14, 17, 22, .3) transparent; }
 }
-
-/* Apparition un à un des éléments de la section 1 (--d = délai). Animations CSS :
-   elles démarrent dès le premier affichage du HTML, sans attendre le JavaScript. */
-.reveal { animation: reveal .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) both; }
-.reveal-fade { animation: reveal-fade 1.4s ease var(--d, 0s) both; }
-.reveal-rise { animation: reveal-rise 1.4s cubic-bezier(.16, .84, .3, 1) var(--d, 0s) both; }
-@keyframes reveal { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.94); } }
-@keyframes reveal-fade { from { opacity: 0; } }
-@keyframes reveal-rise { from { opacity: 0; transform: translate3d(0, 24vh, 0); } }
-@media (prefers-reduced-motion: reduce) { .reveal, .reveal-fade, .reveal-rise { animation: none; } }
-
-/* Pendant le préchargeur, les apparitions attendent (elles démarrent à l'ouverture de l'écran) */
-html.is-loading .reveal,
-html.is-loading .reveal-fade,
-html.is-loading .reveal-rise { animation-play-state: paused; }

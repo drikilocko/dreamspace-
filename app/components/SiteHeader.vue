@@ -1,21 +1,36 @@
 <template>
-  <!-- sur une page projet (après clic sur une carte), l'en-tête se cache en glissant vers le haut -->
-  <header :class="{ 'is-hidden': isProject }" :style="{ '--nav-logo-default': isHome ? 0 : 1 }" class="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start px-36 pt-14 text-[calc(var(--spacing)*14)] leading-[1.35] max-md:px-16 max-md:pt-14 max-md:text-[calc(var(--spacing)*13)]">
-    <NuxtLink to="/" class="pointer-events-auto relative block">
-      <!-- Emplacement du logo dans la barre : sur l'accueil, le logo de la section 1 vient s'y poser
-           en défilant (--nav-logo-p de 0 à 1) ; sur les autres pages, il y est directement. -->
-      <span data-nav-logo class="nav-logo absolute top-0 left-0">
-        <LogoMark v-if="!isHome" />
-      </span>
-      <span class="nav-text block">
-        <span class="block">{{ siteName }}</span>
-        <span class="block opacity-80">{{ t.tagline }}</span>
-      </span>
-    </NuxtLink>
-    <!-- Choix de la langue -->
-    <div class="lang pointer-events-auto ml-auto flex items-center rounded-full border border-tc/25 p-[3px]" role="group" :aria-label="t.switchTo">
-      <button v-for="l in ['fr', 'en']" :key="l" type="button" class="lang-btn" :class="{ on: lang === l }" :aria-pressed="lang === l" @click="setLang(l)">{{ l.toUpperCase() }}</button>
+  <!-- Sur une page projet (pop-up plein écran), l'en-tête se cache en glissant vers le haut -->
+  <header class="site-header" :class="{ 'is-hidden': isProject, 'is-solid': solid || open }">
+    <div class="wrap bar">
+      <NuxtLink to="/" class="brand" :aria-label="siteName" @click="open = false">
+        <img src="/brand/logo-mark-ink.png" alt="" width="480" height="299" class="mark" />
+        <span class="name">{{ siteName }}</span>
+      </NuxtLink>
+
+      <nav class="links" :aria-label="t.menu">
+        <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="nav-link">{{ l.label }}</NuxtLink>
+      </nav>
+
+      <div class="actions">
+        <div class="lang" role="group" :aria-label="t.switchTo">
+          <button v-for="l in ['fr', 'en']" :key="l" type="button" :class="{ on: lang === l }" :aria-pressed="lang === l" @click="setLang(l)">{{ l.toUpperCase() }}</button>
+        </div>
+        <NuxtLink to="/contact" class="btn btn-dark cta">{{ t.book }}</NuxtLink>
+        <button type="button" class="burger" :aria-expanded="open" :aria-label="open ? t.close : t.menu" @click="open = !open">
+          <span /><span />
+        </button>
+      </div>
     </div>
+
+    <!-- Menu mobile -->
+    <Transition name="drawer">
+      <nav v-if="open" class="drawer" :aria-label="t.menu">
+        <div class="wrap">
+          <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="drawer-link" @click="open = false">{{ l.label }}</NuxtLink>
+          <NuxtLink to="/contact" class="btn btn-primary drawer-cta" @click="open = false">{{ t.book }} <span class="arrow">→</span></NuxtLink>
+        </div>
+      </nav>
+    </Transition>
   </header>
 </template>
 
@@ -23,28 +38,71 @@
 const { siteName } = useRuntimeConfig().public
 const { lang, t, setLang } = useLang()
 const route = useRoute()
-const isHome = computed(() => route.path === '/')
 const isProject = computed(() => route.path.startsWith('/projects/'))
+const open = ref(false)
+const solid = ref(false)
+
+const links = computed(() => [
+  { to: '/expertises', label: t.value.nav.expertises },
+  { to: '/services', label: t.value.nav.services },
+  { to: '/projects', label: t.value.nav.work },
+  { to: '/a-propos', label: t.value.nav.about },
+  { to: '/confiance', label: t.value.nav.trust },
+])
+
+const onScroll = () => { solid.value = window.scrollY > 24 }
+onMounted(() => { onScroll(); window.addEventListener('scroll', onScroll, { passive: true }) })
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+watch(() => route.path, () => { open.value = false })
 </script>
 
 <style scoped>
-header { transition: transform 0.7s cubic-bezier(.2,.7,.2,1), opacity 0.5s ease; }
-header.is-hidden { transform: translateY(-120%); opacity: 0; }
-header.is-hidden * { pointer-events: none; }
-/* hauteur = les deux lignes de texte ; largeur selon le format du logo (520 x 364) */
-.nav-logo { height: 2.7em; aspect-ratio: 520 / 364; }
-.nav-text { margin-left: calc(var(--nav-logo-p, var(--nav-logo-default, 1)) * (2.7em * 520 / 364 + 0.8em)); }
-.lang-btn {
-  min-width: 2.6em;
-  padding: .3em .7em;
-  border-radius: 999px;
-  font-size: .82em;
-  font-weight: 500;
-  letter-spacing: .08em;
-  opacity: .55;
-  cursor: pointer;
-  transition: background-color .3s, color .3s, opacity .3s;
+.site-header {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .4s ease, background-color .4s, border-color .4s;
+  border-bottom: 1px solid transparent;
 }
-.lang-btn:hover { opacity: 1; }
-.lang-btn.on { background: var(--tc); color: var(--bc); opacity: 1; }
+.site-header.is-solid {
+  background: color-mix(in srgb, var(--bc) 86%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-color: var(--line);
+}
+.site-header.is-hidden { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+
+.bar { height: 76px; display: flex; align-items: center; gap: 32px; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -.03em; }
+.mark { height: 24px; width: auto; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.brand:hover .mark { transform: rotate(-8deg) scale(1.06); }
+
+.links { display: flex; gap: 28px; margin-left: auto; }
+.nav-link { position: relative; font-size: 14px; color: var(--muted); transition: color .25s; }
+.nav-link:hover, .nav-link.router-link-active { color: var(--tc); }
+.nav-link.router-link-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--accent); }
+
+.actions { display: flex; align-items: center; gap: 14px; }
+.lang { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.lang button { min-width: 36px; padding: 5px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--muted); cursor: pointer; transition: background-color .25s, color .25s; }
+.lang button.on { background: var(--tc); color: var(--bc); }
+.cta { height: 44px; padding: 0 20px; font-size: 14px; }
+
+.burger { display: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); position: relative; cursor: pointer; }
+.burger span { position: absolute; left: 13px; right: 13px; height: 1.5px; background: var(--tc); transition: transform .3s, top .3s; }
+.burger span:first-child { top: 17px; }
+.burger span:last-child { top: 25px; }
+.burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
+.burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
+
+.drawer { border-top: 1px solid var(--line); padding: 20px 0 32px; }
+.drawer .wrap { display: grid; }
+.drawer-link { font-family: var(--font-serif); font-size: 34px; line-height: 1.1; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.drawer-cta { margin-top: 24px; }
+.drawer-enter-active, .drawer-leave-active { transition: opacity .3s, transform .3s; }
+.drawer-enter-from, .drawer-leave-to { opacity: 0; transform: translateY(-8px); }
+
+@media (max-width: 1080px) {
+  .links, .cta { display: none; }
+  .actions { margin-left: auto; }
+  .burger { display: block; }
+}
 </style>
