@@ -191,10 +191,10 @@ const show = computed(() => projects.value.slice(0, 7).map(p => {
 }))
 
 useSeoMeta({
-  title: `${siteName} - Studio digital corporate à Lomé`,
-  description: COPY.fr.lead,
-  ogTitle: `${siteName} - Votre crédibilité, en ligne.`,
-  ogDescription: COPY.fr.lead,
+  title: () => `${siteName} - ${lang.value === 'en' ? 'Corporate digital studio in Lomé' : 'Studio digital corporate à Lomé'}`,
+  description: () => COPY[lang.value].lead,
+  ogTitle: () => `${siteName} - ${lang.value === 'en' ? 'Your credibility, online.' : 'Votre crédibilité, en ligne.'}`,
+  ogDescription: () => COPY[lang.value].lead,
 })
 </script>
 

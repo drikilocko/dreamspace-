@@ -47,7 +47,7 @@ const COPY = {
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: `${siteName} - Expertises`, description: COPY.fr.lead })
+useSeoMeta({ title: () => `${siteName} - ${lang.value === 'en' ? 'Expertise' : 'Expertises'}`, description: () => COPY[lang.value].lead })
 </script>
 
 <style scoped>

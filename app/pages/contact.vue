@@ -137,7 +137,7 @@ function send() {
   window.open(whatsappLink(contactPhone, lines.join('\n')), '_blank', 'noopener')
 }
 
-useSeoMeta({ title: `${siteName} - Contact`, description: COPY.fr.lead })
+useSeoMeta({ title: `${siteName} - Contact`, description: () => COPY[lang.value].lead })
 </script>
 
 <style scoped>

@@ -94,7 +94,10 @@ const COPY = {
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: `${siteName} - Réalisations`, description: 'Sites corporate, vitrines et e-commerce réalisés par Dreamspace pour des marques du Togo et du Bénin.' })
+useSeoMeta({
+  title: () => `${siteName} - ${lang.value === 'en' ? 'Work' : 'Réalisations'}`,
+  description: () => (lang.value === 'en' ? 'Corporate, showcase and e-commerce websites built by Dreamspace for brands in Togo and Benin.' : 'Sites corporate, vitrines et e-commerce réalisés par Dreamspace pour des marques du Togo et du Bénin.'),
+})
 </script>
 
 <style scoped>

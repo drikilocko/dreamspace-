@@ -1,5 +1,5 @@
 <template>
-  <article v-if="project" ref="popup" class="popup fixed inset-0 z-[25] overflow-x-hidden overflow-y-auto overscroll-contain" @scroll.passive="onPopupScroll">
+  <article v-if="project" ref="popup" data-lenis-prevent class="popup fixed inset-0 z-[25] overflow-x-hidden overflow-y-auto overscroll-contain" @scroll.passive="onPopupScroll">
     <!-- Pop-up : défile dans son propre conteneur, la page d'accueil dessous ne bouge pas -->
     <!-- Bouton retour, toujours visible -->
     <NuxtLink
@@ -157,7 +157,7 @@ onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => { popupScroll.y = 0; window.removeEventListener('keydown', onKey) })
 
 if (!project.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Projet introuvable', fatal: true })
+  throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
 const next = computed(() => {

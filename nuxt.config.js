@@ -30,7 +30,7 @@ export default defineNuxtConfig({
   app: {
     // transitions entre pages : View Transitions (fondu, et l'image d'une carte qui s'agrandit en image du projet)
     head: {
-      htmlAttrs: { lang: 'fr' },
+      htmlAttrs: { lang: 'en' },
       meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
       link: [
         // favicon : logo blanc avec contour noir (lisible sur onglet clair ou sombre)

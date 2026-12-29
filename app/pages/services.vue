@@ -77,7 +77,7 @@ const COPY = {
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: `${siteName} - Services`, description: COPY.fr.lead })
+useSeoMeta({ title: `${siteName} - Services`, description: () => COPY[lang.value].lead })
 </script>
 
 <style scoped>

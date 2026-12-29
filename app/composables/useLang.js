@@ -1,4 +1,4 @@
-// Langue du site : 'fr' (par défaut) ou 'en'. Le choix est gardé dans le navigateur.
+// Langue du site : 'en' (par défaut) ou 'fr'. Le choix est gardé dans le navigateur.
 const KEY = 'dreamspace-lang'
 
 // Textes de l'interface, dans les deux langues
@@ -66,7 +66,7 @@ export const UI = {
 }
 
 export const useLang = () => {
-  const lang = useState('lang', () => 'fr')
+  const lang = useState('lang', () => 'en')
   const t = computed(() => UI[lang.value])
   const setLang = l => {
     lang.value = l

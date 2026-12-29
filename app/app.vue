@@ -18,5 +18,5 @@ onMounted(() => restoreLang(lang))
 useHead({ htmlAttrs: { lang } })
 
 
-useHead({ titleTemplate: t => t || `${siteName} - Studio digital corporate` })
+useHead({ titleTemplate: t => t || `${siteName} - ${lang.value === 'en' ? 'Corporate digital studio' : 'Studio digital corporate'}` })
 </script>

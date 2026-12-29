@@ -36,6 +36,7 @@
 
       <div class="bottom muted small">
         <span>© {{ year }} {{ siteName }}. {{ t.rights }}</span>
+        <span>{{ lang === 'en' ? 'Founded by' : 'Fondé par' }} Foli Samson Blaise Sallah-Folikoue</span>
       </div>
     </div>
   </footer>
@@ -45,7 +46,7 @@
 import { sectors } from '~/data/site.js'
 import { whatsappLink } from '~/composables/useLang'
 const { siteName, contactPhone, contactEmail } = useRuntimeConfig().public
-const { t, tr } = useLang()
+const { t, tr, lang } = useLang()
 const whatsapp = computed(() => whatsappLink(contactPhone, t.value.talkMessage))
 // l'adresse d'exemple n'est pas affichée
 const hasEmail = !/exemple\.com$/.test(contactEmail)
@@ -65,7 +66,7 @@ const year = new Date().getFullYear()
 .cols a { color: rgba(245, 243, 239, .82); transition: color .25s; }
 .cols a:hover { color: #fff; }
 .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9FC7B6; margin-bottom: 6px; }
-.bottom { margin-top: 64px; }
+.bottom { margin-top: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 @media (max-width: 860px) {
   .top { grid-template-columns: 1fr; }
   .ctas { justify-content: flex-start; }

@@ -12,7 +12,7 @@
       <figure v-for="(src, i) in loop" :key="i" class="slide shrink-0" :aria-hidden="i < images.length || i >= images.length * 2 ? 'true' : undefined">
         <img
           :src="src"
-          :alt="`${title} — aperçu ${(i % images.length) + 1}`"
+          :alt="`${title} — ${lang === 'en' ? 'preview' : 'aperçu'} ${(i % images.length) + 1}`"
           width="1200"
           height="900"
           :loading="i >= images.length && i < images.length + 2 ? 'eager' : 'lazy'"
@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+const { lang } = useLang()
 const props = defineProps({ images: { type: Array, required: true }, title: { type: String, default: '' } })
 // Infini : la série est rendue 3 fois, on reste dans la copie du milieu ;
 // en sortant d'un côté on saute d'une série entière (invisible : mêmes images, même aimantation).
