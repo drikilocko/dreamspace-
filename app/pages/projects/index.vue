@@ -26,9 +26,9 @@
     <!-- Grille des réalisations -->
     <TransitionGroup tag="div" name="grid" class="grid" :class="`c${cols}`">
       <NuxtLink v-for="(p, i) in shown" :key="p.slug" :to="`/projects/${p.slug}`" class="item" @mouseenter="hover(p, true)" @mouseleave="hover(p, false)">
-        <div v-reveal-cover class="cover" :style="{ '--d': `${(i % cols) * 0.08}s` }">
-          <img :src="p.image" :alt="p.title" width="1600" height="1200" :loading="i < 4 ? 'eager' : 'lazy'" decoding="async" class="main" :style="{ viewTransitionName: `case-${p.slug}` }" />
-          <img v-if="hovered === p.slug && p.gallery?.[1]" :src="p.gallery[1]" alt="" class="alt" decoding="async" />
+        <div v-reveal-cover="p.slug" class="cover" :style="{ '--d': `${(i % cols) * 0.08}s` }">
+          <img :src="p.image" :srcset="srcsetOf(p.image)" :sizes="cols === 4 ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 25vw' : '(max-width: 600px) 100vw, 50vw'" :alt="p.title" width="1440" height="870" :loading="i < 2 || p.slug === lastProject ? 'eager' : 'lazy'" decoding="async" class="main" :style="{ viewTransitionName: `case-${p.slug}` }" />
+          <img v-if="hovered === p.slug && p.gallery?.[1]" :src="p.gallery[1]" :srcset="srcsetOf(p.gallery[1])" sizes="(max-width: 900px) 50vw, 45vw" alt="" class="alt" decoding="async" />
           <span class="peek small">{{ t.viewCase }} <span aria-hidden="true">→</span></span>
         </div>
         <div class="meta">
@@ -48,6 +48,9 @@ import { localize } from '~/composables/useLang'
 const { siteName } = useRuntimeConfig().public
 const { projects } = useProjects()
 const { t, tr, lang } = useLang()
+const { srcsetOf } = useImages()
+// projet dont on revient : sa carte ne rejoue pas son apparition (l'image s'y repose en douceur)
+const lastProject = useState('lastProject', () => '')
 
 const filter = useState('workFilter', () => '')
 const cols = useState('workCols', () => 2)
@@ -60,13 +63,25 @@ const shown = computed(() => {
   const s = sectors.find(x => x.slug === filter.value)
   return list.filter(p => s.cases.includes(p.slug))
 })
-// au survol, une 2e capture du site apparaît (chargée seulement à ce moment-là)
-const hover = (p, on) => { hovered.value = on ? p.slug : '' }
+// au survol, une 2e capture du site apparaît, une fois décodée (pas de flash)
+let pending = ''
+const hover = (p, on) => {
+  pending = on ? p.slug : ''
+  hovered.value = ''
+  const src = on && p.gallery?.[1]
+  if (!src) return
+  const img = new Image()
+  img.sizes = '(max-width: 900px) 50vw, 45vw'
+  img.srcset = srcsetOf(src) || ''
+  img.src = src
+  img.decode().catch(() => {}).then(() => { if (pending === p.slug) hovered.value = p.slug })
+}
 
 // v-reveal-cover : l'image se dévoile de bas en haut en entrant à l'écran
 const vRevealCover = {
-  mounted(el) {
+  mounted(el, binding) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (binding.value && binding.value === lastProject.value) return
     el.classList.add('hide')
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { el.classList.add('shown'); io.disconnect() }
@@ -149,10 +164,11 @@ useSeoMeta({
 }
 .item:hover .peek { opacity: 1; transform: none; }
 
-/* dévoilement de l'image à l'entrée à l'écran */
-.cover.hide { clip-path: inset(100% 0 0 0); }
+/* dévoilement de l'image à l'entrée à l'écran : un cache couleur de page se replie vers le haut
+   (transform, géré par la carte graphique : pas de repeinture à chaque image comme avec clip-path) */
+.cover.hide::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--bc); transform-origin: top; pointer-events: none; }
 .cover.hide .main { transform: scale(1.18); }
-.cover.hide.shown { clip-path: inset(0 0 0 0); transition: clip-path 1.2s cubic-bezier(.7,0,.2,1) var(--d, 0s); }
+.cover.hide.shown::after { transform: scaleY(0); transition: transform 1.2s cubic-bezier(.7,0,.2,1) var(--d, 0s); }
 .cover.hide.shown .main { transform: scale(1); transition: transform 1.8s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
 .item:hover .cover.shown .main { transform: scale(1.04); transition-delay: 0s; }
 
@@ -178,6 +194,7 @@ useSeoMeta({
   .tabs button { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .word, .sticker { animation: none; }
+  .word, .sticker, .alt { animation: none; }
+  .grid-move, .grid-enter-active, .grid-leave-active { transition: none; }
 }
 </style>

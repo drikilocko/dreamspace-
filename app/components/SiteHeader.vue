@@ -64,8 +64,12 @@ watch(() => route.path, () => { open.value = false })
 }
 .site-header.is-solid {
   background: color-mix(in srgb, var(--bc) 86%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border-color: var(--line);
+}
+/* téléphones : pas de flou (recalculé à chaque image du défilement, très coûteux sur Android), fond plein */
+@media (max-width: 768px), (pointer: coarse) {
+  .site-header.is-solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bc); }
 }
 .site-header.is-hidden { transform: translateY(-110%); opacity: 0; pointer-events: none; }
 

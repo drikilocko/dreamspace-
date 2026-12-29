@@ -1,4 +1,3 @@
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap'
 import tailwindcss from '@tailwindcss/vite'
 import { projects as localProjects } from './app/data/projects.js'
 import { sectors, hiddenProjects } from './app/data/site.js'
@@ -12,6 +11,16 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   experimental: { viewTransition: true },
+  // Polices hébergées sur le site (plus de requête à Google) + polices de secours aux mêmes dimensions :
+  // le texte s'affiche tout de suite et ne « saute » pas quand la vraie police arrive.
+  modules: ['@nuxt/fonts'],
+  fonts: {
+    defaults: { styles: ['normal'], subsets: ['latin', 'latin-ext'] },
+    families: [
+      { name: 'Space Grotesk', provider: 'google', weights: [400, 500, 600, 700], global: true },
+      { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500, 600], global: true },
+    ],
+  },
   css: ['~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
 
@@ -38,17 +47,20 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' },
         { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon-180.png' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        // polices (display=swap : le texte s'affiche tout de suite, puis passe en Space Grotesk (titres) / IBM Plex Mono (textes), les polices de l'app Vitola).
-        // Le chargement « media=print + onload » ne marchait pas : l'onload est perdu à l'hydratation.
-        { rel: 'preload', as: 'style', href: FONT_CSS },
-        { rel: 'stylesheet', href: FONT_CSS },
       ],
     },
   },
 
   // compressPublicAssets : fichiers .gz et .br pré-générés (servis compressés par l'hébergeur)
+  // Images, vidéo et favicons gardés 7 jours par le navigateur (avant : revérifiés à chaque visite).
+  // Si tu remplaces une image sans changer son nom, change le nom (ou ajoute ?v=2) pour la voir tout de suite.
+  routeRules: {
+    '/images/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/space/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/brand/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/favicon-*': { headers: { 'cache-control': 'public, max-age=604800' } },
+  },
+
   nitro: { compressPublicAssets: true, prerender: { crawlLinks: true, routes: ['/', '/services', '/expertises', '/projects', '/a-propos', '/confiance', '/contact'] } },
 
   hooks: {

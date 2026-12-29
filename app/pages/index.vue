@@ -236,8 +236,10 @@ useSeoMeta({
 
 /* Secteurs */
 .sectors { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.sector { display: grid; grid-template-columns: 64px 1fr 1.2fr 40px; gap: 24px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); transition: padding .4s cubic-bezier(.2,.7,.2,1), color .3s; }
-.sector:hover { padding-left: 12px; color: var(--accent); }
+.sector { display: grid; grid-template-columns: 64px 1fr 1.2fr 40px; gap: 24px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); transition: color .3s; }
+.sector > * { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.sector:hover { color: var(--accent); }
+.sector:hover > :not(.go) { transform: translateX(12px); }
 .go { justify-self: end; font-size: 22px; transition: transform .3s; }
 .sector:hover .go { transform: translateX(4px); }
 

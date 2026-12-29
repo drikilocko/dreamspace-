@@ -1,7 +1,7 @@
 <template>
   <!-- L'image (1re image de la vidéo) s'affiche tout de suite (bon FCP/LCP) ;
        la vidéo prend le relais en fondu seulement si elle se charge vite. -->
-  <div class="relative h-full w-full">
+  <div ref="root" class="relative h-full w-full">
     <img
       src="/space/logo-poster.webp"
       :alt="siteName"
@@ -19,7 +19,7 @@
       muted
       loop
       playsinline
-      preload="auto"
+      :preload="priority ? 'auto' : 'none'"
       aria-hidden="true"
       @playing="onPlaying"
     >
@@ -39,8 +39,10 @@ const { siteName } = useRuntimeConfig().public
 const useVideo = ref(false)
 const playing = ref(false)
 const videoEl = useTemplateRef('videoEl')
+const root = useTemplateRef('root')
 let giveUp = 0
-let raf = 0
+let inView = false
+let io = null
 
 async function start() {
   useVideo.value = true
@@ -78,8 +80,9 @@ function onPlaying() {
 const route = useRoute()
 function syncPlayback() {
   const v = videoEl.value
-  if (!v || !playing.value || !props.priority) return
-  const visible = route.path === '/' && !document.hidden
+  if (!v || !playing.value) return
+  // pied de page : ne tourne que s'il est à l'écran (pas de décodage vidéo pour rien sur mobile)
+  const visible = props.priority ? route.path === '/' && !document.hidden : inView && !document.hidden
   if (visible && v.paused) v.play().catch(() => {})
   else if (!visible && !v.paused) v.pause()
 }
@@ -95,21 +98,32 @@ let started = false
 function startWhenReady() {
   if (started || document.readyState !== 'complete') return
   if (preloading.value) return
+  // pied de page : la vidéo (≈ 0,5 Mo) n'est téléchargée que si on s'en approche
+  if (!props.priority && !inView) return
+  // connexion lente ou économie de données : on garde l'image fixe
+  const c = navigator.connection
+  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return
   started = true
-  afterCurtain = setTimeout(start, 1500)
+  afterCurtain = setTimeout(start, props.priority ? 1500 : 0)
 }
 watch(preloading, startWhenReady)
 onMounted(() => {
-  window.addEventListener('scroll', queueSync, { passive: true })
+  if (!props.priority && root.value) {
+    io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting
+      if (inView) startWhenReady()
+      queueSync()
+    }, { rootMargin: '300px 0px' })
+    io.observe(root.value)
+  }
   document.addEventListener('visibilitychange', queueSync)
   startWhenReady()
   window.addEventListener('load', startWhenReady, { once: true })
 })
 onBeforeUnmount(() => {
   clearTimeout(giveUp)
-  cancelAnimationFrame(raf)
   clearTimeout(afterCurtain)
-  window.removeEventListener('scroll', queueSync)
+  io?.disconnect()
   document.removeEventListener('visibilitychange', queueSync)
   window.removeEventListener('load', startWhenReady)
 })

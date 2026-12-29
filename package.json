@@ -15,5 +15,8 @@
     "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5",
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@nuxt/fonts": "^1.2.2"
   }
 }

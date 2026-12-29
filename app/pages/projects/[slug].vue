@@ -5,7 +5,7 @@
     <NuxtLink
       to="/projects"
       @click.prevent="goBack"
-      class="fixed top-[calc(var(--spacing)*72)] left-36 z-30 flex items-center gap-8 rounded-full border border-tc/25 bg-bc/50 px-20 py-10 text-[calc(var(--spacing)*13)] uppercase tracking-[0.15em] backdrop-blur-md transition-colors hover:bg-tc hover:text-bc max-md:top-[calc(var(--spacing)*62)] max-md:left-16 max-md:px-14 max-md:py-8 max-md:text-[calc(var(--spacing)*11)]"
+      class="fixed top-[calc(var(--spacing)*72)] left-36 z-30 flex items-center gap-8 rounded-full border border-tc/25 bg-bc/50 px-20 py-10 text-[calc(var(--spacing)*13)] uppercase tracking-[0.15em] backdrop-blur-md max-md:backdrop-blur-none max-md:bg-bc/90 transition-colors hover:bg-tc hover:text-bc max-md:top-[calc(var(--spacing)*62)] max-md:left-16 max-md:px-14 max-md:py-8 max-md:text-[calc(var(--spacing)*11)]"
       :aria-label="t.backLabel"
     >
       <span aria-hidden="true">←</span> {{ t.back }}
@@ -13,7 +13,7 @@
 
     <!-- Héros : l'image de la carte cliquée s'agrandit jusqu'ici (View Transitions), puis parallaxe au défilement -->
     <section class="hero relative flex h-svh flex-col justify-end overflow-hidden px-40 pb-48 text-white max-md:px-20 max-md:pb-32">
-      <img :src="project.image" :alt="project.title" width="1600" height="968" fetchpriority="high" class="hero-img absolute inset-0 h-full w-full object-cover" :style="{ viewTransitionName: `case-${project.slug}`, transform: `translate3d(0, ${heroShift}px, 0)` }" />
+      <img ref="heroImg" :src="project.image" :alt="project.title" width="1440" height="870" fetchpriority="high" decoding="sync" class="hero-img absolute inset-0 h-full w-full object-cover" :style="{ viewTransitionName: `case-${project.slug}` }" />
       <div class="absolute inset-x-0 top-0 h-[calc(var(--spacing)*160)] bg-gradient-to-b from-black/45 to-transparent max-md:h-[calc(var(--spacing)*120)]" />
       <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
       <div class="relative flex items-end justify-between gap-24 max-md:flex-col max-md:items-start">
@@ -108,11 +108,17 @@ const sector = computed(() => rawProject.value && sectorOf(rawProject.value.slug
 // Retour : on remonte d'abord en douceur jusqu'à l'image du projet (dans le pop-up),
 // puis on revient à la page d'où l'on vient : l'image se referme dans sa carte.
 const popup = useTemplateRef('popup')
-const heroShift = ref(0)
+// parallaxe : on écrit directement le style de l'image (pas de re-rendu Vue à chaque image du défilement)
+const heroImg = useTemplateRef('heroImg')
+let lastShift = -1
 function onPopupScroll() {
   popupScroll.y = popup.value?.scrollTop || 0
-  heroShift.value = Math.min(popupScroll.y, window.innerHeight) * 0.35
+  const s = Math.round(Math.min(popupScroll.y, window.innerHeight) * 0.35)
+  if (s !== lastShift && heroImg.value) { lastShift = s; heroImg.value.style.transform = `translate3d(0, ${s}px, 0)` }
 }
+// la carte de ce projet ne rejouera pas son apparition au retour
+const lastProject = useState('lastProject', () => '')
+watch(() => rawProject.value?.slug, s => { if (s) lastProject.value = s }, { immediate: true })
 const router = useRouter()
 let leaving = false
 async function goBack() {
@@ -120,7 +126,10 @@ async function goBack() {
   leaving = true
   try {
     const el = popup.value
-    if (el && el.scrollTop > 4) {
+    // loin dans la page : retour immédiat en fondu (sans attendre de remonter)
+    if (el && el.scrollTop > window.innerHeight) {
+      if (heroImg.value) heroImg.value.style.viewTransitionName = 'none'
+    } else if (el && el.scrollTop > 4) {
       if (lenis) lenis.scrollTo(0, { duration: 0.8 })
       else el.scrollTo({ top: 0, behavior: 'smooth' })
       const t0 = performance.now()

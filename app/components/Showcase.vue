@@ -1,24 +1,27 @@
 <template>
   <!-- Vitrine : une fenêtre de navigateur présente les projets un par un (fondu lent + léger zoom),
        la liste à côté indique le projet affiché et le temps restant. Pause au survol. -->
-  <div class="showcase" :style="{ '--t': `${interval}ms` }" @mouseenter="paused = true" @mouseleave="paused = false">
+  <div ref="root" class="showcase" :style="{ '--t': `${interval}ms` }" @mouseenter="hover = true" @mouseleave="hover = false">
     <NuxtLink :to="`/projects/${items[active].slug}`" class="frame" :aria-label="items[active].title">
       <div class="chrome" aria-hidden="true">
         <span class="dot" /><span class="dot" /><span class="dot" />
         <span class="url small">{{ host }}/{{ items[active].slug }}</span>
       </div>
       <div class="screen">
-        <img
-          v-for="(it, i) in items"
-          :key="it.slug"
-          :src="it.src"
-          :alt="it.title"
-          width="1600" height="968"
-          :loading="i === 0 ? 'eager' : 'lazy'"
-          :fetchpriority="i === 0 ? 'high' : 'auto'"
-          decoding="async"
-          :class="{ on: i === active, paused }"
-        />
+        <!-- seules l'image affichée, la précédente (fondu de sortie) et la suivante (préchargée) existent -->
+        <template v-for="(it, i) in items" :key="it.slug">
+          <img
+            v-if="near(i)"
+            :src="it.src"
+            :srcset="srcsetOf(it.src)"
+            sizes="(max-width: 900px) 100vw, 70vw"
+            :alt="it.title"
+            width="1440" height="870"
+            :loading="i === 0 ? 'eager' : 'lazy'"
+            decoding="async"
+            :class="{ on: i === active, paused }"
+          />
+        </template>
         <span class="open small">{{ t.viewCase }} <span aria-hidden="true">→</span></span>
       </div>
     </NuxtLink>
@@ -45,10 +48,20 @@ const props = defineProps({
   interval: { type: Number, default: 6000 },
 })
 const { t } = useLang()
+const { srcsetOf } = useImages()
 const host = 'dreamspace'
 const active = ref(0)
-const paused = ref(false)
+const prev = ref(-1)
+// en pause : survol, vitrine hors de l'écran ou onglet caché (rien ne tourne pour rien sur mobile)
+const hover = ref(false)
+const offscreen = ref(false)
+const hidden = ref(false)
+const paused = computed(() => hover.value || offscreen.value || hidden.value)
+const root = useTemplateRef('root')
+const n = props.items.length
+const near = i => i === active.value || i === prev.value || i === (active.value + 1) % n
 let timer = 0
+let io = null
 let left = props.interval
 let startedAt = 0
 
@@ -59,9 +72,12 @@ function schedule(ms) {
   timer = setTimeout(() => go((active.value + 1) % props.items.length), ms)
 }
 function go(i) {
+  if (i === active.value) return schedule(props.interval)
+  prev.value = active.value
   active.value = i
   schedule(props.interval)
 }
+const onVisibility = () => { hidden.value = document.hidden }
 // pause au survol : on garde le temps restant
 watch(paused, p => {
   if (p) { clearTimeout(timer); left -= performance.now() - startedAt }
@@ -69,9 +85,16 @@ watch(paused, p => {
 })
 onMounted(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  io = new IntersectionObserver(([e]) => { offscreen.value = !e.isIntersecting })
+  if (root.value) io.observe(root.value)
+  document.addEventListener('visibilitychange', onVisibility)
   schedule(props.interval)
 })
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  io?.disconnect()
+  document.removeEventListener('visibilitychange', onVisibility)
+})
 </script>
 
 <style scoped>
@@ -80,11 +103,15 @@ onBeforeUnmount(() => clearTimeout(timer))
 /* Fenêtre */
 .frame {
   display: block; border-radius: 14px; overflow: hidden; background: #fff;
+  position: relative;
   box-shadow: 0 1px 0 rgba(14, 17, 22, .04), 0 30px 60px -20px rgba(14, 17, 22, .28), 0 0 0 1px rgba(14, 17, 22, .06);
   transform: perspective(1600px) rotateY(-4deg) rotateX(2deg);
-  transition: transform 1.2s cubic-bezier(.2,.7,.2,1), box-shadow 1.2s;
+  transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
 }
-.frame:hover { transform: perspective(1600px) rotateY(0) rotateX(0); box-shadow: 0 40px 80px -24px rgba(14, 17, 22, .32), 0 0 0 1px rgba(14, 17, 22, .06); }
+/* ombre de survol sur un calque à part : on anime son opacité, pas l'ombre (moins de peinture) */
+.frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 40px 80px -24px rgba(14, 17, 22, .32); opacity: 0; transition: opacity 1.2s; }
+.frame:hover { transform: perspective(1600px) rotateY(0) rotateX(0); }
+.frame:hover::after { opacity: 1; }
 .chrome { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #F1EFEA; border-bottom: 1px solid var(--line); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: #D9D5CD; }
 .url { margin-left: 14px; padding: 4px 14px; border-radius: 999px; background: #fff; color: var(--muted); font-size: 12px; }
@@ -116,8 +143,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 .txt { display: grid; gap: 2px; }
 .name { font-family: var(--font-display); font-size: clamp(18px, 1.5vw, 22px); font-weight: 500; letter-spacing: -.01em; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .row.on .name { transform: translateX(4px); }
-.cat { max-height: 0; overflow: hidden; opacity: 0; color: var(--accent); transition: max-height .5s, opacity .5s; }
-.row.on .cat { max-height: 2em; opacity: 1; }
+.cat { opacity: 0; transform: translateY(4px); color: var(--accent); transition: opacity .5s, transform .5s; }
+.row.on .cat { opacity: 1; transform: none; }
 .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; overflow: hidden; }
 .bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .row.on .bar span { animation: fill var(--t) linear both; }
