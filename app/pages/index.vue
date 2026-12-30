@@ -3,7 +3,7 @@
     <!-- 1. Héros : carte photo arrondie, badge, titre en deux graisses, deux boutons, preuves -->
     <section class="hero">
       <div class="hero-card">
-        <img src="/images/lydluxe.webp" :srcset="srcsetOf('/images/lydluxe.webp')" sizes="100vw" alt="" width="1600" height="740" class="hero-bg" loading="eager" fetchpriority="high" />
+        <img src="/images/hero.webp" :srcset="srcsetOf('/images/hero.webp')" sizes="100vw" alt="" width="1920" height="1280" class="hero-bg" loading="eager" fetchpriority="high" />
         <div class="hero-shade" aria-hidden="true" />
         <div class="hero-inner">
           <p class="badge in1"><span class="dot" aria-hidden="true" />{{ c.eyebrow }}</p>
@@ -214,11 +214,11 @@ useSeoMeta({
   background: #1A1612; color: #F7F1E8;
   display: flex;
 }
-.hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; filter: sepia(.2) brightness(.85); animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: brightness(.9); animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
 /* voile chaud : texte toujours lisible en bas */
 .hero-shade { position: absolute; inset: 0; z-index: -1; background:
-  linear-gradient(180deg, rgba(20, 14, 8, .35) 0%, rgba(20, 14, 8, .05) 35%, rgba(20, 14, 8, .72) 72%, rgba(20, 14, 8, .92) 100%),
-  radial-gradient(120% 80% at 80% 10%, rgba(255, 196, 120, .18), transparent 60%); }
+  linear-gradient(180deg, rgba(10, 13, 18, .35) 0%, rgba(10, 13, 18, .05) 35%, rgba(10, 13, 18, .72) 72%, rgba(10, 13, 18, .92) 100%),
+  radial-gradient(120% 80% at 80% 10%, rgba(255, 220, 170, .10), transparent 60%); }
 .hero-inner { width: 100%; max-width: var(--maxw); margin-inline: auto; padding: clamp(20px, 3vw, 48px) clamp(20px, 3.6vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
 
 .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); font-size: 12px; letter-spacing: .02em; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
