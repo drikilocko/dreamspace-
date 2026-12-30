@@ -2,6 +2,14 @@
   <div>
     <!-- 1. Héros : carte photo arrondie, badge, titre en deux graisses, deux boutons, preuves -->
     <section class="hero">
+      <!-- Intro (1re visite de la session) : page blanche, « Welcome » lettre par lettre,
+           puis la photo descend à sa place et les textes se dévoilent. Piloté en CSS par html.intro. -->
+      <div class="intro" aria-hidden="true">
+        <p v-for="w in WELCOME" :key="w.lang" class="intro-word" :class="w.lang">
+          <span v-for="(l, i) in w.word" :key="i" class="mask" :style="{ '--i': i }"><span class="ch">{{ l }}</span></span>
+        </p>
+        <span class="intro-line" />
+      </div>
       <div class="hero-card">
         <img src="/images/hero.webp" :srcset="srcsetOf('/images/hero.webp')" sizes="100vw" alt="" width="1920" height="1280" class="hero-bg" loading="eager" fetchpriority="high" />
         <div class="hero-shade" aria-hidden="true" />
@@ -9,8 +17,8 @@
           <p class="badge in1"><span class="dot" aria-hidden="true" />{{ c.eyebrow }}</p>
           <div class="hero-text">
             <h1 class="hero-title in2">
-              <span class="light">{{ c.title1 }}</span>
-              <strong>{{ c.title2 }}</strong>
+              <span class="light mask"><span class="ln">{{ c.title1 }}</span></span>
+              <strong class="mask"><span class="ln">{{ c.title2 }}</span></strong>
             </h1>
             <p class="hero-lead in3">{{ c.lead }}</p>
             <div class="ctas in4">
@@ -157,6 +165,20 @@ const COPY = {
 }
 const c = computed(() => COPY[lang.value])
 
+// Intro : mot d'accueil dans les deux langues (le bon est choisi avant le premier affichage)
+const WELCOME = [{ lang: 'en', word: [...'Welcome'] }, { lang: 'fr', word: [...'Bienvenue'] }]
+// Script dans <head>, exécuté avant le premier affichage : l'intro joue à chaque chargement de l'accueil,
+// jamais si l'utilisateur préfère réduire les animations.
+useHead({
+  script: [{
+    key: 'intro',
+    tagPosition: 'head',
+    innerHTML: "try{var d=document.documentElement;if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro');if(localStorage.getItem('dreamspace-lang')==='fr')d.classList.add('intro-fr')}}catch(e){}",
+  }],
+})
+// en quittant l'accueil : pas d'intro au retour par un lien (seulement au chargement ou rechargement)
+onBeforeUnmount(() => document.documentElement.classList.remove('intro', 'intro-fr'))
+
 // vitrine : image principale des projets corporate d'abord
 const show = computed(() => projects.value.slice(0, 7).map(p => {
   const l = localize(p, lang.value)
@@ -220,6 +242,53 @@ useSeoMeta({
 @keyframes hero-in { from { transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .in1, .in2, .in3, .in4, .in5 { animation: none; } }
 @media (max-width: 768px), (pointer: coarse) { .badge { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, .35); } }
+
+/* ---------- Intro ----------
+   (à chaque chargement de l'accueil)
+   0,15 s  lettres de « Welcome » montent depuis leur masque, une par une
+   1,0  s  lettres sortent par le haut, la page blanche s'efface
+   1,15 s  la carte photo descend du haut jusqu'à sa place (la photo glisse un peu moins vite : profondeur)
+   1,85 s  badge, titre (ligne par ligne, masqué), texte, boutons, chiffres            */
+.intro { display: none; }
+html.intro .intro {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  position: fixed; inset: 0; z-index: 40; background: var(--bc); pointer-events: none;
+  animation: intro-hide .45s cubic-bezier(.7, 0, .3, 1) 1.15s both;
+}
+.intro-word { margin: 0; display: none; white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: clamp(56px, 13vw, 200px); line-height: 1; letter-spacing: -.05em; color: var(--tc); }
+html.intro:not(.intro-fr) .intro-word.en, html.intro.intro-fr .intro-word.fr { display: flex; }
+.mask { display: inline-block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; vertical-align: top; }
+.intro .ch { display: inline-block; will-change: transform; }
+html.intro .intro .ch {
+  animation:
+    ch-up .9s cubic-bezier(.16, 1, .3, 1) calc(.15s + var(--i) * 45ms) both,
+    ch-away .45s cubic-bezier(.7, 0, .84, 0) calc(1s + var(--i) * 18ms) forwards;
+}
+.intro-line { width: clamp(80px, 12vw, 160px); height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+html.intro .intro-line { animation: line-in .7s cubic-bezier(.65, 0, .35, 1) .35s both, line-out .35s cubic-bezier(.7, 0, .84, 0) 1s forwards; }
+@keyframes ch-up { from { transform: translate3d(0, 110%, 0) rotate(8deg); } to { transform: none; } }
+@keyframes ch-away { to { transform: translate3d(0, -110%, 0); } }
+@keyframes line-in { to { transform: scaleX(1); } }
+@keyframes line-out { from { transform: scaleX(1); transform-origin: right; } to { transform: scaleX(0); transform-origin: right; } }
+@keyframes intro-hide { to { opacity: 0; visibility: hidden; } }
+
+/* la carte photo descend du haut et se pose */
+html.intro .hero-card { animation: card-drop 1.25s cubic-bezier(.16, 1, .3, 1) 1.15s both; }
+html.intro .hero-bg { animation: bg-settle 1.7s cubic-bezier(.16, 1, .3, 1) 1.15s both; }
+@keyframes card-drop { from { transform: translate3d(0, -110vh, 0); } }
+@keyframes bg-settle { from { transform: translate3d(0, -14%, 0) scale(1.22); } }
+
+/* les textes se dévoilent une fois la carte posée */
+html.intro .in1, html.intro .in2, html.intro .in3, html.intro .in4, html.intro .in5 { animation: none; }
+html.intro .badge { animation: txt-in .8s cubic-bezier(.16, 1, .3, 1) 1.85s both; }
+.hero-title .ln { display: block; }
+html.intro .hero-title .ln { animation: ln-up 1s cubic-bezier(.16, 1, .3, 1) 1.9s both; }
+html.intro .hero-title strong .ln { animation-delay: 2s; }
+html.intro .hero-lead { animation: txt-in .9s cubic-bezier(.16, 1, .3, 1) 2.12s both; }
+html.intro .ctas { animation: txt-in .9s cubic-bezier(.16, 1, .3, 1) 2.22s both; }
+html.intro .figures { animation: txt-in .9s cubic-bezier(.16, 1, .3, 1) 2.32s both; }
+@keyframes ln-up { from { transform: translate3d(0, 105%, 0); } }
+@keyframes txt-in { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
 
 /* Bandeaux d'images */
 .reel { padding-bottom: clamp(64px, 8vw, 128px); }
