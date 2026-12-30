@@ -1,26 +1,31 @@
 <template>
   <div>
-    <!-- 1. Héros : promesse + preuves -->
+    <!-- 1. Héros : carte photo arrondie, badge, titre en deux graisses, deux boutons, preuves -->
     <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow in1">{{ c.eyebrow }}</p>
-        <h1 class="display in2">
-          {{ c.title1 }} <em>{{ c.title2 }}</em>
-        </h1>
-        <div class="hero-bottom">
-          <p class="lead muted in3">{{ c.lead }}</p>
-          <div class="ctas in4">
-            <NuxtLink to="/contact" class="btn btn-primary">{{ t.book }} <span class="arrow">→</span></NuxtLink>
-            <NuxtLink to="/projects" class="btn btn-ghost">{{ t.allWork }}</NuxtLink>
+      <div class="hero-card">
+        <img src="/images/lydluxe.webp" :srcset="srcsetOf('/images/lydluxe.webp')" sizes="100vw" alt="" width="1600" height="740" class="hero-bg" loading="eager" fetchpriority="high" />
+        <div class="hero-shade" aria-hidden="true" />
+        <div class="hero-inner">
+          <p class="badge in1"><span class="dot" aria-hidden="true" />{{ c.eyebrow }}</p>
+          <div class="hero-text">
+            <h1 class="hero-title in2">
+              <span class="light">{{ c.title1 }}</span>
+              <strong>{{ c.title2 }}</strong>
+            </h1>
+            <p class="hero-lead in3">{{ c.lead }}</p>
+            <div class="ctas in4">
+              <NuxtLink to="/contact" class="pill pill-cream">{{ t.book }} <span class="arrow" aria-hidden="true">→</span></NuxtLink>
+              <NuxtLink to="/projects" class="pill pill-glass">{{ t.allWork }}</NuxtLink>
+            </div>
           </div>
         </div>
-        <dl class="figures in5">
-          <div v-for="f in figures" :key="f.value">
-            <dt class="fig">{{ f.value }}</dt>
-            <dd class="muted small">{{ tr(f.label) }}</dd>
-          </div>
-        </dl>
       </div>
+      <dl class="figures in5">
+        <div v-for="f in figures" :key="f.value">
+          <dt class="fig">{{ f.value }}</dt>
+          <dd>{{ tr(f.label) }}</dd>
+        </div>
+      </dl>
     </section>
 
     <!-- Vitrine : les sites réalisés, présentés un par un -->
@@ -138,6 +143,7 @@
 <script setup>
 import { figures, featured, sectors, services, process, testimonials } from '~/data/site.js'
 import { localize } from '~/composables/useLang'
+import { srcsetOf } from '~/composables/useImages'
 const { siteName } = useRuntimeConfig().public
 const { projects } = useProjects()
 const { t, tr, lang } = useLang()
@@ -199,22 +205,53 @@ useSeoMeta({
 </script>
 
 <style scoped>
-/* Héros */
-.hero { padding: calc(76px + clamp(48px, 7vw, 120px)) 0 clamp(48px, 5vw, 80px); }
-.hero .display { margin-top: 28px; font-size: clamp(48px, 9vw, 150px); max-width: 15ch; }
-.hero-bottom { margin-top: clamp(32px, 4vw, 56px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; }
-.hero-bottom .lead { max-width: 52ch; }
-.ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
-.figures { margin-top: clamp(56px, 7vw, 110px); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
-.figures > div { padding: 24px 24px 0 0; }
-.figures > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
-.fig { font-family: var(--font-serif); font-size: clamp(36px, 4vw, 60px); line-height: 1; letter-spacing: -.02em; }
-.figures dd { margin-top: 10px; }
+/* Héros : carte photo arrondie */
+.hero { padding: 84px clamp(10px, 1.4vw, 20px) clamp(48px, 5vw, 80px); }
+.hero-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: min(calc(100svh - 104px), 900px);
+  border-radius: clamp(22px, 2.4vw, 36px);
+  background: #1A1612; color: #F7F1E8;
+  display: flex;
+}
+.hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; filter: sepia(.2) brightness(.85); animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+/* voile chaud : texte toujours lisible en bas */
+.hero-shade { position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(180deg, rgba(20, 14, 8, .35) 0%, rgba(20, 14, 8, .05) 35%, rgba(20, 14, 8, .72) 72%, rgba(20, 14, 8, .92) 100%),
+  radial-gradient(120% 80% at 80% 10%, rgba(255, 196, 120, .18), transparent 60%); }
+.hero-inner { width: 100%; max-width: var(--maxw); margin-inline: auto; padding: clamp(20px, 3vw, 48px) clamp(20px, 3.6vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
 
+.badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); font-size: 12px; letter-spacing: .02em; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #E9D7B5; box-shadow: 0 0 0 4px rgba(233, 215, 181, .18); }
+
+.hero-text { max-width: 720px; }
+.hero-title { font-family: var(--font-display); font-size: clamp(46px, 7.4vw, 112px); line-height: .98; letter-spacing: -.045em; margin: 0; }
+.hero-title span, .hero-title strong { display: block; }
+.hero-title .light { font-weight: 400; }
+.hero-title strong { font-weight: 700; }
+.hero-lead { margin-top: clamp(18px, 2vw, 28px); max-width: 46ch; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.6; color: rgba(247, 241, 232, .82); }
+
+.ctas { margin-top: clamp(24px, 2.6vw, 36px); display: flex; flex-wrap: wrap; gap: 12px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 52px; padding: 0 26px; border-radius: 999px; font-family: var(--font-display); font-size: 15px; font-weight: 500; transition: background-color .3s, color .3s, border-color .3s, transform .3s; }
+.pill .arrow { transition: transform .3s; }
+.pill:hover .arrow { transform: translateX(4px); }
+.pill-cream { background: #E9D7B5; color: #1A1612; }
+.pill-cream:hover { background: #F4E7CE; }
+.pill-glass { border: 1px solid rgba(255, 255, 255, .3); color: #F7F1E8; background: rgba(255, 255, 255, .06); }
+.pill-glass:hover { background: #F7F1E8; color: #1A1612; border-color: #F7F1E8; }
+
+/* preuves sous la carte, en petites étiquettes */
+.figures { max-width: var(--maxw); margin: clamp(16px, 2vw, 24px) auto 0; padding-inline: clamp(4px, 2vw, 44px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.figures > div { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.fig { font-family: var(--font-display); font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.figures dd { margin: 0; font-size: 12px; color: var(--muted); }
+
+@keyframes hero-zoom { from { transform: scale(1.08); } }
 .in1, .in2, .in3, .in4, .in5 { animation: hero-in 1s cubic-bezier(.2,.7,.2,1) both; }
 .in2 { animation-delay: .08s; } .in3 { animation-delay: .18s; } .in4 { animation-delay: .26s; } .in5 { animation-delay: .36s; }
 @keyframes hero-in { from { opacity: 0; transform: translateY(20px); } }
-@media (prefers-reduced-motion: reduce) { .in1, .in2, .in3, .in4, .in5 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .in1, .in2, .in3, .in4, .in5, .hero-bg { animation: none; } }
+@media (max-width: 768px), (pointer: coarse) { .badge { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, .35); } }
 
 /* Bandeaux d'images */
 .reel { padding-bottom: clamp(64px, 8vw, 128px); animation: hero-in 1.2s cubic-bezier(.2,.7,.2,1) .45s both; }
@@ -263,10 +300,7 @@ useSeoMeta({
 .quote figcaption { margin-top: 20px; }
 
 @media (max-width: 960px) {
-  .hero-bottom { grid-template-columns: 1fr; }
-  .ctas { justify-content: flex-start; }
   .figures { grid-template-columns: repeat(2, 1fr); }
-  .figures > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .head { flex-direction: column; align-items: flex-start; }
   .cases { grid-template-columns: 1fr; }
   .sector { grid-template-columns: 40px 1fr 28px; }
@@ -277,5 +311,9 @@ useSeoMeta({
 }
 @media (max-width: 560px) {
   .steps { grid-template-columns: 1fr; }
+  .hero { padding-top: 80px; }
+  .hero-card { min-height: calc(100svh - 150px); }
+  .pill { height: 48px; padding: 0 20px; font-size: 14px; flex: 1 1 auto; }
+  .figures > div { flex-direction: column; gap: 6px; padding: 12px 14px; }
 }
 </style>
