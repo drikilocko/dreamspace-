@@ -7,6 +7,11 @@ const projectId = process.env.NUXT_PUBLIC_SANITY_PROJECT_ID || ''
 const dataset = process.env.NUXT_PUBLIC_SANITY_DATASET || 'production'
 const apiVersion = process.env.NUXT_PUBLIC_SANITY_API_VERSION || '2024-01-01'
 
+// Application des cartes (projet Vercel séparé), servie en cachette sous /cartes du domaine.
+// CARDS_ORIGIN = adresse Vercel de l'app des cartes (lue au moment du build). Le préfixe /cartes est gardé.
+const cardsOrigin = (process.env.CARDS_ORIGIN || 'https://card-dreamspace.vercel.app').replace(/\/+$/, '')
+const noindex = { 'x-robots-tag': 'noindex, nofollow' }
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
@@ -59,9 +64,18 @@ export default defineNuxtConfig({
     '/space/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
     '/brand/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
     '/favicon-*': { headers: { 'cache-control': 'public, max-age=604800' } },
+    // proxy pour `nuxt dev` / `nuxt preview` ; sur Vercel c'est la réécriture de nitro.vercel ci-dessous qui répond
+    '/cartes': { proxy: { to: `${cardsOrigin}/cartes`, fetchOptions: { redirect: 'manual' } }, headers: noindex },
+    '/cartes/**': { proxy: { to: `${cardsOrigin}/cartes/**`, fetchOptions: { redirect: 'manual' } }, headers: noindex },
   },
 
-  nitro: { compressPublicAssets: true, prerender: { crawlLinks: true, routes: ['/', '/services', '/expertises', '/projects', '/a-propos', '/confiance', '/contact'] } },
+  nitro: {
+    compressPublicAssets: true,
+    prerender: { crawlLinks: true, ignore: ['/cartes'], routes: ['/', '/services', '/expertises', '/projects', '/a-propos', '/confiance', '/contact'] },
+    // Vercel : réécriture directe vers l'app des cartes, au niveau du réseau Vercel (pas de fonction serveur au milieu).
+    // Méthode, corps (POST), en-têtes (Authorization, Content-Type .pkpass) et redirections passent tels quels.
+    vercel: { config: { routes: [{ src: '^/cartes(/.*)?$', dest: `${cardsOrigin}/cartes$1`, headers: noindex }] } },
+  },
 
   hooks: {
     // robots.txt + sitemap.xml écrits dans le site final : Google trouve et relit toutes les pages.
@@ -73,7 +87,7 @@ export default defineNuxtConfig({
         ...localProjects.filter(p => !hiddenProjects.includes(p.slug)).map(p => `/projects/${p.slug}`),
         ...sectors.map(s => `/expertises/${s.slug}`)]
       const dir = nitro.options.output.publicDir
-      await writeFile(join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`)
+      await writeFile(join(dir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /cartes\n\nSitemap: ${base}/sitemap.xml\n`)
       await writeFile(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
     },
     async 'prerender:routes'({ routes }) {
