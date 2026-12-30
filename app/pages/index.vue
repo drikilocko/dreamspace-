@@ -214,10 +214,10 @@ useSeoMeta({
   background: #1A1612; color: #F7F1E8;
   display: flex;
 }
-.hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: brightness(.9); animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 /* voile chaud : texte toujours lisible en bas */
 .hero-shade { position: absolute; inset: 0; z-index: -1; background:
-  linear-gradient(180deg, rgba(10, 13, 18, .35) 0%, rgba(10, 13, 18, .05) 35%, rgba(10, 13, 18, .72) 72%, rgba(10, 13, 18, .92) 100%),
+  linear-gradient(180deg, rgba(10, 13, 18, .4) 0%, rgba(10, 13, 18, .14) 35%, rgba(10, 13, 18, .72) 72%, rgba(10, 13, 18, .92) 100%),
   radial-gradient(120% 80% at 80% 10%, rgba(255, 220, 170, .10), transparent 60%); }
 .hero-inner { width: 100%; max-width: var(--maxw); margin-inline: auto; padding: clamp(20px, 3vw, 48px) clamp(20px, 3.6vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
 
@@ -246,15 +246,16 @@ useSeoMeta({
 .fig { font-family: var(--font-display); font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
 .figures dd { margin: 0; font-size: 12px; color: var(--muted); }
 
-@keyframes hero-zoom { from { transform: scale(1.08); } }
 .in1, .in2, .in3, .in4, .in5 { animation: hero-in 1s cubic-bezier(.2,.7,.2,1) both; }
 .in2 { animation-delay: .08s; } .in3 { animation-delay: .18s; } .in4 { animation-delay: .26s; } .in5 { animation-delay: .36s; }
-@keyframes hero-in { from { opacity: 0; transform: translateY(20px); } }
-@media (prefers-reduced-motion: reduce) { .in1, .in2, .in3, .in4, .in5, .hero-bg { animation: none; } }
+@keyframes hero-in { from { transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .in1, .in2, .in3, .in4, .in5 { animation: none; } }
 @media (max-width: 768px), (pointer: coarse) { .badge { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, .35); } }
 
 /* Bandeaux d'images */
-.reel { padding-bottom: clamp(64px, 8vw, 128px); animation: hero-in 1.2s cubic-bezier(.2,.7,.2,1) .45s both; }
+.reel { padding-bottom: clamp(64px, 8vw, 128px); }
+/* sections sous la ligne de flottaison : le navigateur ne calcule leur mise en page qu'à l'approche */
+.clients, .section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 /* Clients */
 .clients { padding-bottom: 0; }

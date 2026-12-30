@@ -1,14 +1,15 @@
 <template>
-  <!-- Vitrine : une fenêtre de navigateur présente les projets un par un (fondu lent + léger zoom),
-       la liste à côté indique le projet affiché et le temps restant. Pause au survol. -->
-  <div ref="root" class="showcase" :style="{ '--t': `${interval}ms` }" @mouseenter="hover = true" @mouseleave="hover = false">
+  <!-- Vitrine : une fenêtre de navigateur fait glisser les projets un par un, en boucle sans fin
+       (après le dernier, le premier arrive par la droite). La liste à côté indique le projet affiché
+       et le temps restant. Pause au survol. -->
+  <div ref="root" class="showcase" :style="{ '--t': `${interval}ms`, '--d': dir }" @mouseenter="hover = true" @mouseleave="hover = false">
     <NuxtLink :to="`/projects/${items[active].slug}`" class="frame" :aria-label="items[active].title">
       <div class="chrome" aria-hidden="true">
         <span class="dot" /><span class="dot" /><span class="dot" />
         <span class="url small">{{ host }}/{{ items[active].slug }}</span>
       </div>
       <div class="screen">
-        <!-- seules l'image affichée, la précédente (fondu de sortie) et la suivante (préchargée) existent -->
+        <!-- seules l'image affichée, la précédente (qui sort) et la suivante (préchargée, en attente à droite) existent -->
         <template v-for="(it, i) in items" :key="it.slug">
           <img
             v-if="near(i)"
@@ -19,7 +20,7 @@
             width="1440" height="870"
             :loading="i === 0 ? 'eager' : 'lazy'"
             decoding="async"
-            :class="{ on: i === active, paused }"
+            :class="{ on: i === active, out: i === prev }"
           />
         </template>
         <span class="open small">{{ t.viewCase }} <span aria-hidden="true">→</span></span>
@@ -52,6 +53,9 @@ const { srcsetOf } = useImages()
 const host = 'dreamspace'
 const active = ref(0)
 const prev = ref(-1)
+const incoming = ref(-1)
+// sens du glissement : 1 = vers la gauche (suivant), -1 = vers la droite (retour en arrière dans la liste)
+const dir = ref(1)
 // en pause : survol, vitrine hors de l'écran ou onglet caché (rien ne tourne pour rien sur mobile)
 const hover = ref(false)
 const offscreen = ref(false)
@@ -59,7 +63,7 @@ const hidden = ref(false)
 const paused = computed(() => hover.value || offscreen.value || hidden.value)
 const root = useTemplateRef('root')
 const n = props.items.length
-const near = i => i === active.value || i === prev.value || i === (active.value + 1) % n
+const near = i => i === active.value || i === prev.value || i === incoming.value || i === (active.value + 1) % n
 let timer = 0
 let io = null
 let left = props.interval
@@ -69,12 +73,21 @@ function schedule(ms) {
   clearTimeout(timer)
   startedAt = performance.now()
   left = ms
-  timer = setTimeout(() => go((active.value + 1) % props.items.length), ms)
+  timer = setTimeout(() => go((active.value + 1) % props.items.length, true), ms)
 }
-function go(i) {
+// auto : toujours vers l'avant, le dernier enchaîne sur le premier ; clic : selon la position dans la liste
+async function go(i, auto = false) {
   if (i === active.value) return schedule(props.interval)
+  dir.value = auto || i > active.value ? 1 : -1
+  // l'image visée doit exister à sa position de départ avant de glisser
+  if (!near(i)) {
+    incoming.value = i
+    await nextTick()
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+  }
   prev.value = active.value
   active.value = i
+  incoming.value = -1
   schedule(props.interval)
 }
 const onVisibility = () => { hidden.value = document.hidden }
@@ -116,14 +129,15 @@ onBeforeUnmount(() => {
 .dot { width: 10px; height: 10px; border-radius: 50%; background: #D9D5CD; }
 .url { margin-left: 14px; padding: 4px 14px; border-radius: 999px; background: #fff; color: var(--muted); font-size: 12px; }
 .screen { position: relative; aspect-ratio: 16 / 10; background: #E7E3DC; overflow: hidden; }
+/* glissement horizontal, sans zoom : en attente hors cadre du côté d'arrivée, puis au centre, puis sort de l'autre côté */
 .screen img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  opacity: 0; transform: scale(1.06);
-  transition: opacity 1.6s ease, transform 1.6s ease;
+  transform: translate3d(calc(var(--d) * 100%), 0, 0);
+  visibility: hidden;
 }
-.screen img.on { opacity: 1; transform: scale(1); animation: settle calc(var(--t) + 1600ms) cubic-bezier(.2,.6,.3,1) both; }
-.screen img.on.paused { animation-play-state: paused; }
-@keyframes settle { from { transform: scale(1.07); } to { transform: scale(1); } }
+.screen img.on, .screen img.out { visibility: visible; transition: transform 1.1s cubic-bezier(.65, 0, .25, 1); }
+.screen img.on { transform: translate3d(0, 0, 0); }
+.screen img.out { transform: translate3d(calc(var(--d) * -100%), 0, 0); }
 .open {
   position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border-radius: 999px;
   background: rgba(14, 17, 22, .78); color: #fff; backdrop-filter: blur(8px);
@@ -157,6 +171,6 @@ onBeforeUnmount(() => {
   .list { grid-template-columns: repeat(2, 1fr); column-gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen img, .screen img.on { transition: opacity .3s; animation: none; transform: none; }
+  .screen img.on, .screen img.out { transition: none; }
 }
 </style>
