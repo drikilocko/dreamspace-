@@ -45,9 +45,15 @@
     <section class="clients">
       <div class="wrap">
         <p class="small muted label">{{ c.clients }}</p>
-        <ul class="logos">
-          <li v-for="p in projects" :key="p.slug">{{ p.title }}</li>
-        </ul>
+      </div>
+      <!-- défilement infini : la liste est écrite deux fois, la piste glisse d'une demi-largeur puis recommence
+           (le premier nom revient après le dernier, sans raccord visible). Pause au survol. -->
+      <div class="marquee">
+        <div class="track">
+          <ul v-for="copy in 2" :key="copy" class="logos" :aria-hidden="copy === 2 ? 'true' : undefined">
+            <li v-for="p in projects" :key="p.slug"><NuxtLink :to="`/projects/${p.slug}`" :tabindex="copy === 2 ? -1 : undefined">{{ p.title }}</NuxtLink><span class="sep" aria-hidden="true">✦</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -298,8 +304,17 @@ html.intro .figures { animation: txt-in .9s cubic-bezier(.16, 1, .3, 1) 2.32s bo
 /* Clients */
 .clients { padding-bottom: 0; }
 .label { letter-spacing: .04em; }
-.logos { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 44px; }
-.logos li { font-family: var(--font-display); font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.02em; color: #8F9399; }
+/* bandeau des clients en défilement infini */
+.marquee { margin-top: 20px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+.logos { list-style: none; margin: 0; padding: 0; display: flex; flex-shrink: 0; }
+.logos li { display: flex; align-items: center; white-space: nowrap; font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 36px); font-weight: 600; letter-spacing: -.02em; color: #8F9399; }
+.logos a { transition: color .3s; }
+.logos a:hover { color: var(--tc); }
+.sep { margin-inline: clamp(24px, 3vw, 48px); font-size: .5em; color: var(--accent); opacity: .6; }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .track { animation-duration: 120s; } }
 
 /* En-têtes de section */
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: clamp(40px, 5vw, 72px); }
