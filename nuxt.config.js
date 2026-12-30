@@ -31,7 +31,7 @@ export default defineNuxtConfig({
       contactEmail: process.env.NUXT_PUBLIC_CONTACT_EMAIL || 'contact@exemple.com',
       // numéro WhatsApp du bouton « Parlons-en / Let's talk »
       contactPhone: process.env.NUXT_PUBLIC_CONTACT_PHONE || '+22890290081',
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://www.dreamyyspace.com',
       sanity: { projectId, dataset, apiVersion },
     },
   },
@@ -64,6 +64,18 @@ export default defineNuxtConfig({
   nitro: { compressPublicAssets: true, prerender: { crawlLinks: true, routes: ['/', '/services', '/expertises', '/projects', '/a-propos', '/confiance', '/contact'] } },
 
   hooks: {
+    // robots.txt + sitemap.xml écrits dans le site final : Google trouve et relit toutes les pages.
+    async 'nitro:build:public-assets'(nitro) {
+      const { writeFile } = await import('node:fs/promises')
+      const { join } = await import('node:path')
+      const base = 'https://www.dreamyyspace.com'
+      const pages = ['/', '/services', '/expertises', '/projects', '/a-propos', '/confiance', '/contact',
+        ...localProjects.filter(p => !hiddenProjects.includes(p.slug)).map(p => `/projects/${p.slug}`),
+        ...sectors.map(s => `/expertises/${s.slug}`)]
+      const dir = nitro.options.output.publicDir
+      await writeFile(join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`)
+      await writeFile(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
+    },
     async 'prerender:routes'({ routes }) {
       let slugs = localProjects.filter(p => !hiddenProjects.includes(p.slug)).map(p => p.slug)
       if (projectId) {

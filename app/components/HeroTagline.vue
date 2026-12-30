@@ -5,7 +5,7 @@
     <Transition :duration="{ enter: enterMs, leave: leaveMs }" mode="out-in">
       <!-- toujours deux lignes -->
       <p :key="lang + index" class="line" aria-hidden="true">
-        <span v-for="(row, ri) in rows" :key="ri" class="row"><span v-for="c in row" :key="c.i" class="ch" :style="{ '--i': c.i, '--j': c.j }">{{ c.c }}</span></span>
+        <span v-for="(row, ri) in rows" :key="ri" class="row"><span v-for="c in row" :key="c.i" class="ch" :style="{ '--i': c.i, '--j': c.j, '--x': `${c.x}em`, '--y': `${c.y}em`, '--r': `${c.rotation}deg` }">{{ c.c }}</span></span>
       </p>
     </Transition>
     <!-- progression jusqu'à la phrase suivante + numéro -->
@@ -51,7 +51,17 @@ const preloading = useState('preloading', () => false)
 // découpe en lettres, avec un numéro par lettre pour le décalage
 const rows = computed(() => {
   let i = 0
-  return phrases.value[index.value].map(line => [...line].map((c, j) => ({ c: c === ' ' ? '\u00a0' : c, i: i++, j })))
+  return phrases.value[index.value].map(line => [...line].map((c, j) => {
+    const order = i++
+    return {
+      c: c === ' ' ? '\u00a0' : c,
+      i: order,
+      j,
+      x: (((order * 17) % 11) - 5) * 0.12,
+      y: (((order * 29) % 9) - 4) * 0.14,
+      rotation: ((order * 13) % 31) - 15,
+    }
+  }))
 })
 const count = computed(() => rows.value.reduce((n, r) => n + r.length, 0))
 const enterMs = computed(() => 1100 + count.value * STAGGER)
@@ -86,7 +96,7 @@ onBeforeUnmount(() => clearInterval(timer))
 .row { display: block; white-space: nowrap; }
 .ch { display: inline-block; will-change: transform, opacity; }
 
-/* entrée : chaque lettre monte, se redresse et s'allume, l'une après l'autre */
+/* entrée : chaque lettre rejoint sa place, l'une après l'autre */
 .v-enter-active .ch {
   animation: ch-in 1s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 22ms) both;
 }
@@ -95,7 +105,10 @@ onBeforeUnmount(() => clearInterval(timer))
   animation: ch-out .5s cubic-bezier(.6, 0, .8, .4) calc(var(--i) * 8ms) both;
 }
 @keyframes ch-in {
-  from { opacity: 0; transform: translate3d(0, .7em, 0) rotate(8deg) scale(.6); }
+  from {
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)) scale(.55);
+  }
   60% { opacity: 1; }
 }
 @keyframes ch-out {
