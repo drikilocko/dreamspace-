@@ -211,7 +211,7 @@ export const services = [
       { fr: 'Développement et mise en ligne', en: 'Development and launch' },
       { fr: 'Référencement Google de base', en: 'Basic Google SEO' },
     ],
-    price: { fr: 'À partir de 2 500 000 FCFA', en: 'From 2,500,000 XOF' },
+    price: { fr: 'À partir de 1 750 000 FCFA', en: 'From 1,750,000 XOF' },
   },
   {
     id: 'refonte',
@@ -226,7 +226,7 @@ export const services = [
       { fr: 'Migration des contenus', en: 'Content migration' },
       { fr: 'Redirections et suivi SEO', en: 'Redirects and SEO tracking' },
     ],
-    price: { fr: 'À partir de 1 800 000 FCFA', en: 'From 1,800,000 XOF' },
+    price: { fr: 'À partir de 1 260 000 FCFA', en: 'From 1,260,000 XOF' },
   },
   {
     id: 'portail',
@@ -256,7 +256,7 @@ export const services = [
       { fr: 'Formulaire et suivi des conversions', en: 'Form and conversion tracking' },
       { fr: 'Livraison rapide', en: 'Fast delivery' },
     ],
-    price: { fr: 'À partir de 600 000 FCFA', en: 'From 600,000 XOF' },
+    price: { fr: 'À partir de 420 000 FCFA', en: 'From 420,000 XOF' },
   },
   {
     id: 'identite',
@@ -271,7 +271,7 @@ export const services = [
       { fr: 'Modèles réseaux sociaux', en: 'Social media templates' },
       { fr: 'Déclinaisons print', en: 'Print adaptations' },
     ],
-    price: { fr: 'À partir de 1 200 000 FCFA', en: 'From 1,200,000 XOF' },
+    price: { fr: 'À partir de 840 000 FCFA', en: 'From 840,000 XOF' },
   },
 ]
 
@@ -280,7 +280,7 @@ export const plans = [
   {
     id: 'essentiel',
     title: { fr: 'Essentiel', en: 'Essential' },
-    price: { fr: '75 000 FCFA / mois', en: '75,000 XOF / month' },
+    price: { fr: '52 500 FCFA / mois', en: '52,500 XOF / month' },
     items: [
       { fr: 'Hébergement et certificat SSL', en: 'Hosting and SSL certificate' },
       { fr: 'Sauvegardes automatiques', en: 'Automatic backups' },
@@ -291,7 +291,7 @@ export const plans = [
   {
     id: 'business',
     title: { fr: 'Business', en: 'Business' },
-    price: { fr: '200 000 FCFA / mois', en: '200,000 XOF / month' },
+    price: { fr: '140 000 FCFA / mois', en: '140,000 XOF / month' },
     highlight: true,
     items: [
       { fr: 'Tout l’Essentiel', en: 'Everything in Essential' },
@@ -303,7 +303,7 @@ export const plans = [
   {
     id: 'corporate',
     title: { fr: 'Corporate', en: 'Corporate' },
-    price: { fr: 'À partir de 450 000 FCFA / mois', en: 'From 450,000 XOF / month' },
+    price: { fr: 'À partir de 315 000 FCFA / mois', en: 'From 315,000 XOF / month' },
     items: [
       { fr: 'Tout le Business', en: 'Everything in Business' },
       { fr: 'Réponse garantie en moins de 4 h', en: 'Guaranteed response within 4 hours' },
