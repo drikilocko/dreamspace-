@@ -12,7 +12,7 @@
       <figure v-for="(src, i) in loop" :key="i" class="slide shrink-0" :aria-hidden="i < images.length || i >= images.length * 2 ? 'true' : undefined">
         <img
           :src="src"
-          :alt="`${title} — ${lang === 'en' ? 'preview' : 'aperçu'} ${(i % images.length) + 1}`"
+          :alt="lang === 'en' ? `${title} website – screen ${(i % images.length) + 1}` : `Site ${title} – écran ${(i % images.length) + 1}`"
           width="1200"
           height="900"
           :loading="i >= images.length && i < images.length + 2 ? 'eager' : 'lazy'"

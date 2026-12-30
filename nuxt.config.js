@@ -45,13 +45,20 @@ export default defineNuxtConfig({
     // transitions entre pages : View Transitions (fondu, et l'image d'une carte qui s'agrandit en image du projet)
     head: {
       htmlAttrs: { lang: 'en' },
-      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#0E1116' },
+      ],
       link: [
-        // favicon : logo blanc avec contour noir (lisible sur onglet clair ou sombre)
+        // favicon : logo blanc sur carré encre (lisible sur fond clair ou sombre, et dans le rond de Google).
+        // Google veut une taille multiple de 48 px : favicon-48 / favicon-192, plus /favicon.ico (16, 32, 48).
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48.png' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' },
-        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon-180.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
       ],
     },
   },
@@ -64,6 +71,7 @@ export default defineNuxtConfig({
     '/space/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
     '/brand/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
     '/favicon-*': { headers: { 'cache-control': 'public, max-age=604800' } },
+    '/favicon.ico': { headers: { 'cache-control': 'public, max-age=604800' } },
     // proxy pour `nuxt dev` / `nuxt preview` ; sur Vercel c'est la réécriture de nitro.vercel ci-dessous qui répond
     '/cartes': { proxy: { to: `${cardsOrigin}/cartes`, fetchOptions: { redirect: 'manual' } }, headers: noindex },
     '/cartes/**': { proxy: { to: `${cardsOrigin}/cartes/**`, fetchOptions: { redirect: 'manual' } }, headers: noindex },
@@ -88,7 +96,10 @@ export default defineNuxtConfig({
         ...sectors.map(s => `/expertises/${s.slug}`)]
       const dir = nitro.options.output.publicDir
       await writeFile(join(dir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /cartes\n\nSitemap: ${base}/sitemap.xml\n`)
-      await writeFile(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`)
+      // lastmod = date du build (le site est régénéré à chaque mise en ligne)
+      const lastmod = new Date().toISOString().slice(0, 10)
+      const loc = u => (u === '/' ? `${base}/` : `${base}${u}`)
+      await writeFile(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(u => `  <url><loc>${loc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`)
     },
     async 'prerender:routes'({ routes }) {
       let slugs = localProjects.filter(p => !hiddenProjects.includes(p.slug)).map(p => p.slug)

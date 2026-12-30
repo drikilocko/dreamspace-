@@ -50,7 +50,7 @@
 import { sectors } from '~/data/site.js'
 import { localize } from '~/composables/useLang'
 const route = useRoute()
-const { siteName } = useRuntimeConfig().public
+const { siteName, siteUrl } = useRuntimeConfig().public
 const { t, tr, lang } = useLang()
 const sector = computed(() => sectors.find(s => s.slug === route.params.slug))
 const { projects } = useProjects()
@@ -59,7 +59,10 @@ const reel = computed(() => {
   const list = (sector.value?.cases || []).map(slug => localize(projects.value.find(x => x.slug === slug), lang.value)).filter(Boolean)
   if (list.length === 1) {
     const p = list[0]
-    return [p.image, ...(p.gallery || []).slice(0, 4)].map((src, i) => ({ slug: p.slug, title: i ? `${p.title} · ${i + 1}` : p.title, category: p.category, src }))
+    return [p.image, ...(p.gallery || []).slice(0, 4)].map((src, i) => ({
+      slug: p.slug, title: i ? `${p.title} · ${i + 1}` : p.title, category: p.category, src,
+      alt: lang.value === 'fr' ? `Site ${p.title} – écran ${i + 1}` : `${p.title} website – screen ${i + 1}`,
+    }))
   }
   return list.map(p => ({ slug: p.slug, title: p.title, category: p.category, src: p.image }))
 })
@@ -84,9 +87,48 @@ const COPY = {
 }
 const c = computed(() => COPY[lang.value])
 
+// Référencement : titre et description propres au secteur (FR / EN), données structurées Service + FAQ
+const seoTitle = computed(() => sector.value && tr(sector.value.seo?.title || sector.value.title))
+const seoDescription = computed(() => sector.value && tr(sector.value.seo?.description || sector.value.intro))
 useSeoMeta({
-  title: () => sector.value && `${siteName} - ${tr(sector.value.title)}`,
-  description: () => sector.value && tr(sector.value.intro),
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+})
+const org = { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: siteName, url: siteUrl }
+useHead({
+  script: computed(() => {
+    const s = sector.value
+    if (!s) return []
+    const url = `${siteUrl}/expertises/${s.slug}`
+    const list = [{
+      key: 'ld-service',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: seoTitle.value,
+        serviceType: seoTitle.value,
+        description: seoDescription.value,
+        url,
+        provider: org,
+        areaServed: { '@type': 'Place', name: 'Worldwide' },
+      }),
+    }]
+    if (s.faq.length) {
+      list.push({
+        key: 'ld-faq',
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: s.faq.map(f => ({ '@type': 'Question', name: tr(f.q), acceptedAnswer: { '@type': 'Answer', text: tr(f.a) } })),
+        }),
+      })
+    }
+    return list
+  }),
 })
 </script>
 

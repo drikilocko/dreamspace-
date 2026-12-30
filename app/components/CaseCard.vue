@@ -2,7 +2,7 @@
   <!-- Carte d'une réalisation : au survol, les photos du site défilent en fondu -->
   <NuxtLink v-if="p" :to="`/projects/${p.slug}`" class="case" :class="{ large }" @mouseenter="play" @mouseleave="stop" @focus="play" @blur="stop">
     <div class="shot">
-      <img :src="p.image" :srcset="srcsetOf(p.image)" sizes="(max-width: 900px) 100vw, 50vw" :alt="p.title" width="1440" height="870" loading="lazy" decoding="async" class="base" :style="{ viewTransitionName: `case-${p.slug}` }" />
+      <img :src="p.image" :srcset="srcsetOf(p.image)" sizes="(max-width: 900px) 100vw, 50vw" :alt="lang === 'fr' ? `Site ${p.title} – page d’accueil` : `${p.title} website – home page`" width="1440" height="870" loading="lazy" decoding="async" class="base" :style="{ viewTransitionName: `case-${p.slug}` }" />
       <!-- seules la photo affichée, la précédente et la suivante existent (pas 6 images décodées d'un coup) -->
       <template v-for="(src, i) in slides" :key="src">
         <img v-if="nearSlide(i)" :src="src" :srcset="srcsetOf(src)" sizes="(max-width: 900px) 100vw, 50vw" alt="" decoding="async" class="slide" :class="{ on: i === current }" />

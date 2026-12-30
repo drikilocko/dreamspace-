@@ -32,7 +32,7 @@
 
       <div class="bottom muted small">
         <span>© {{ year }} {{ siteName }}. {{ t.rights }}</span>
-        <span>{{ lang === 'en' ? 'Founded by' : 'Fondé par' }} Foli Samson Blaise Sallah-Folikoue</span>
+        <span>{{ lang === 'en' ? 'Founded by' : 'Fondé par' }} Samson Blaise SALLAH-FOLIKOUE</span>
       </div>
     </div>
   </footer>

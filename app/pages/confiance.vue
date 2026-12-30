@@ -50,6 +50,8 @@ const COPY = {
       'Fiche hébergement et sécurité',
     ],
     tenderCta: 'Demander le dossier',
+    seoTitle: 'Sécurité, hébergement et appels d’offres',
+    seoDesc: 'Hébergement, sécurité, sauvegardes, données personnelles, SLA et propriété : nos garanties écrites, et un dossier complet pour vos appels d’offres.',
   },
   en: {
     title: 'Our guarantees, in writing.',
@@ -64,10 +66,12 @@ const COPY = {
       'Hosting and security sheet',
     ],
     tenderCta: 'Request the file',
+    seoTitle: 'Security, hosting & tender documents',
+    seoDesc: 'Hosting, security, backups, personal data, SLA and full ownership: our written guarantees on every website, plus a complete file for tenders.',
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: () => `${siteName} - ${lang.value === 'en' ? 'Trust & security' : 'Confiance & sécurité'}`, description: () => COPY[lang.value].lead })
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>

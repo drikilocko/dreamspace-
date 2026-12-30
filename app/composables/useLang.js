@@ -29,9 +29,9 @@ export const UI = {
     dragHint: 'Glissez ou cliquez pour ouvrir',
     onQuote: 'Sur devis',
     switchTo: 'Switch to English',
-    footerLine: 'Conçu à Lomé, pour l’Afrique de l’Ouest et le monde.',
+    footerLine: 'Des sites à la mesure de votre marque, partout dans le monde.',
     rights: 'Tous droits réservés.',
-    based: 'Togo · Bénin',
+    based: 'Français · English',
   },
   en: {
     tagline: 'Corporate digital studio',
@@ -59,9 +59,9 @@ export const UI = {
     dragHint: 'Drag or click to open',
     onQuote: 'On quotation',
     switchTo: 'Passer en français',
-    footerLine: 'Built in Lomé, for West Africa and beyond.',
+    footerLine: 'Websites that match your brand, anywhere in the world.',
     rights: 'All rights reserved.',
-    based: 'Togo · Benin',
+    based: 'Français · English',
   },
 }
 

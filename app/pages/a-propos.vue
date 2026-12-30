@@ -22,7 +22,7 @@
 
     <section class="section paper">
       <div class="wrap">
-        <p class="eyebrow" v-reveal>{{ c.commitEyebrow }}</p>
+        <h2 class="eyebrow" v-reveal>{{ c.commitEyebrow }}</h2>
         <div class="grid">
           <div v-for="(x, i) in commitments" :key="i" v-reveal="(i % 3) * 0.06" class="item">
             <span class="n">0{{ i + 1 }}</span>
@@ -57,7 +57,9 @@ const { t, tr, lang } = useLang()
 const COPY = {
   fr: {
     title: 'Stratégie, design et code : une seule équipe.',
-    lead: 'Dreamspace est un studio basé à Lomé. Nous concevons et développons des sites pour les entreprises et institutions d’Afrique de l’Ouest.',
+    lead: 'Nous concevons et développons des sites pour les entreprises et institutions, en Afrique et ailleurs.',
+    seoTitle: 'À propos du studio web corporate',
+    seoDesc: 'Une seule équipe pour la stratégie, le design et le code. Dreamspace crée des sites corporate sur mesure et rapides, sans aucun modèle tout fait.',
     storyEyebrow: 'Pourquoi',
     storyTitle: 'Votre site est votre premier rendez-vous.',
     story: [
@@ -75,7 +77,9 @@ const COPY = {
   },
   en: {
     title: 'Strategy, design and code: one team.',
-    lead: 'Dreamspace is a studio based in Lomé. We design and build websites for West African companies and institutions.',
+    lead: 'We design and build websites for companies and institutions, in Africa and beyond.',
+    seoTitle: 'About our corporate web design studio',
+    seoDesc: 'One team for strategy, design and code. Dreamspace builds custom, fast corporate websites for companies and institutions, with no off-the-shelf templates.',
     storyEyebrow: 'Why',
     storyTitle: 'Your website is your first meeting.',
     story: [
@@ -93,7 +97,7 @@ const COPY = {
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: () => `${siteName} - ${lang.value === 'en' ? 'About' : 'À propos'}`, description: () => COPY[lang.value].lead })
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>

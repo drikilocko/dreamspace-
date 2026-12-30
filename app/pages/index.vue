@@ -125,10 +125,12 @@ const { t, tr, lang } = useLang()
 
 const COPY = {
   fr: {
-    eyebrow: 'Studio digital corporate · Lomé',
+    eyebrow: 'Studio digital corporate international',
     title1: 'Votre crédibilité,',
     title2: 'en ligne.',
-    lead: 'Sites corporate bilingues pour les entreprises et institutions d’Afrique de l’Ouest.',
+    lead: 'Sites corporate bilingues pour les entreprises et institutions qui doivent inspirer confiance.',
+    seoTitle: 'Dreamspace · Studio de création de sites corporate',
+    seoDesc: 'Dreamspace crée des sites corporate bilingues pour les entreprises et institutions qui doivent convaincre clients, partenaires et investisseurs.',
     clients: 'Ils nous ont confié leur image',
     workEyebrow: 'Réalisations',
     workTitle: 'Une sélection de projets.',
@@ -138,10 +140,12 @@ const COPY = {
     ctaTitle: 'Parlons de votre projet.',
   },
   en: {
-    eyebrow: 'Corporate digital studio · Lomé',
+    eyebrow: 'International corporate digital studio',
     title1: 'Your credibility,',
     title2: 'online.',
-    lead: 'Bilingual corporate websites for West African companies and institutions.',
+    lead: 'Bilingual corporate websites for companies and institutions that need to inspire trust.',
+    seoTitle: 'Dreamspace · Corporate website design studio',
+    seoDesc: 'Dreamspace designs bilingual corporate websites for companies and institutions that must convince clients, partners and investors. Strategy, design, code.',
     clients: 'They trusted us with their image',
     workEyebrow: 'Work',
     workTitle: 'Selected projects.',
@@ -159,11 +163,13 @@ const show = computed(() => projects.value.slice(0, 7).map(p => {
   return { slug: p.slug, title: p.title, category: l.category, src: p.image }
 }))
 
+// accueil : titre complet, la marque en tête (pas de suffixe du titleTemplate global)
+useHead({ titleTemplate: '%s' })
 useSeoMeta({
-  title: () => `${siteName} - ${lang.value === 'en' ? 'Corporate digital studio in Lomé' : 'Studio digital corporate à Lomé'}`,
-  description: () => COPY[lang.value].lead,
-  ogTitle: () => `${siteName} - ${lang.value === 'en' ? 'Your credibility, online.' : 'Votre crédibilité, en ligne.'}`,
-  ogDescription: () => COPY[lang.value].lead,
+  title: () => c.value.seoTitle,
+  description: () => c.value.seoDesc,
+  ogTitle: () => `${siteName} · ${c.value.title1} ${c.value.title2}`,
+  ogDescription: () => c.value.seoDesc,
 })
 </script>
 

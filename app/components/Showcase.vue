@@ -3,20 +3,20 @@
        (après le dernier, le premier arrive par la droite). Dessous : nom du site, compteur,
        temps restant et flèches. Pause au survol. -->
   <div ref="root" class="showcase" :style="{ '--t': `${interval}ms`, '--d': dir }" @mouseenter="hover = true" @mouseleave="hover = false">
-    <NuxtLink :to="`/projects/${items[active].slug}`" class="frame" :aria-label="items[active].title">
+    <NuxtLink :to="`/projects/${items[active].slug}`" class="frame" :aria-label="`${t.viewCase} : ${items[active].title}`">
       <div class="chrome" aria-hidden="true">
         <span class="dot" /><span class="dot" /><span class="dot" />
         <span class="url small">{{ host }}/{{ items[active].slug }}</span>
       </div>
       <div class="screen">
         <!-- seules l'image affichée, la précédente (qui sort) et la suivante (préchargée, en attente à droite) existent -->
-        <template v-for="(it, i) in items" :key="it.slug">
+        <template v-for="(it, i) in items" :key="it.src">
           <img
             v-if="near(i)"
             :src="it.src"
             :srcset="srcsetOf(it.src)"
             sizes="(max-width: 900px) 100vw, 70vw"
-            :alt="it.title"
+            :alt="altOf(it)"
             width="1440" height="870"
             :loading="i === 0 ? 'eager' : 'lazy'"
             decoding="async"
@@ -44,13 +44,15 @@
 </template>
 
 <script setup>
-// items : [{ slug, title, category, src }]
+// items : [{ slug, title, category, src, alt? }]
 const props = defineProps({
   items: { type: Array, required: true },
   interval: { type: Number, default: 6000 },
 })
 const { t, lang } = useLang()
 const { srcsetOf } = useImages()
+// texte alternatif : « NTCL website – Corporate website · Logistics » (ou celui fourni par la page)
+const altOf = it => it.alt || (lang.value === 'fr' ? `Site ${it.title} – ${it.category}` : `${it.title} website – ${it.category}`)
 const host = 'dreamspace'
 const active = ref(0)
 const prev = ref(-1)

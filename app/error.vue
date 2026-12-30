@@ -9,6 +9,12 @@
 </template>
 
 <script setup>
-defineProps({ error: Object })
+const props = defineProps({ error: Object })
 const { lang } = useLang()
+// page d'erreur : jamais indexée par Google
+useHead({
+  htmlAttrs: { lang },
+  title: () => `${props.error?.statusCode || 'Error'} · Dreamspace`,
+  meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+})
 </script>

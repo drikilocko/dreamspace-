@@ -61,6 +61,8 @@ const COPY = {
     plansNote: 'Engagement de 12 mois, facturé par trimestre. Montants hors taxes.',
     ctaTitle: 'Besoin d’un devis précis ?',
     ctaText: 'Décrivez votre projet en quelques lignes.',
+    seoTitle: 'Création de site corporate et maintenance',
+    seoDesc: 'Sites corporate bilingues, refontes, portails clients, landing pages et identité digitale. Prix d’entrée affichés et formules de maintenance.',
   },
   en: {
     title: 'What we do for you.',
@@ -71,10 +73,12 @@ const COPY = {
     plansNote: '12-month commitment, billed quarterly. Amounts exclude tax.',
     ctaTitle: 'Need a precise quote?',
     ctaText: 'Describe your project in a few lines.',
+    seoTitle: 'Corporate website design & maintenance',
+    seoDesc: 'Bilingual corporate websites, redesigns, client portals, landing pages and digital identity. Starting prices shown, maintenance plans included.',
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: `${siteName} - Services`, description: () => COPY[lang.value].lead })
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>

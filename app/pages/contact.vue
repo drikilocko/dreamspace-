@@ -100,6 +100,8 @@ const COPY = {
     nextEyebrow: 'La suite',
     next: ['Réponse sous 24 h ouvrées', 'Appel de cadrage de 30 min', 'Proposition chiffrée sous 72 h'],
     msg: 'Bonjour Dreamspace, voici ma demande de projet :',
+    seoTitle: 'Contact : devis de site web corporate',
+    seoDesc: 'Parlez-nous de votre projet de site corporate. Réponse sous 24 h ouvrées, un appel de cadrage de 30 min, puis une proposition chiffrée sous 72 h.',
   },
   en: {
     title: 'Let’s talk.',
@@ -115,6 +117,8 @@ const COPY = {
     nextEyebrow: 'What happens next',
     next: ['Reply within one business day', '30-minute scoping call', 'Costed proposal within 72 hours'],
     msg: 'Hello Dreamspace, here is my project request:',
+    seoTitle: 'Contact us for a corporate website quote',
+    seoDesc: 'Tell us about your corporate website project. Reply within one business day, a 30-minute scoping call, then a costed proposal within 72 hours.',
   },
 }
 const c = computed(() => COPY[lang.value])
@@ -137,7 +141,7 @@ function send() {
   window.open(whatsappLink(contactPhone, lines.join('\n')), '_blank', 'noopener')
 }
 
-useSeoMeta({ title: `${siteName} - Contact`, description: () => COPY[lang.value].lead })
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>

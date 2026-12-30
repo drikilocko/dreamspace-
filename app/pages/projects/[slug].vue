@@ -13,7 +13,7 @@
 
     <!-- Héros : l'image de la carte cliquée s'agrandit jusqu'ici (View Transitions), puis parallaxe au défilement -->
     <section class="hero relative flex h-svh flex-col justify-end overflow-hidden px-40 pb-48 text-white max-md:px-20 max-md:pb-32">
-      <img ref="heroImg" :src="project.image" :alt="project.title" width="1440" height="870" fetchpriority="high" decoding="sync" class="hero-img absolute inset-0 h-full w-full object-cover" :style="{ viewTransitionName: `case-${project.slug}` }" />
+      <img ref="heroImg" :src="project.image" :alt="heroAlt" width="1440" height="870" fetchpriority="high" decoding="sync" class="hero-img absolute inset-0 h-full w-full object-cover" :style="{ viewTransitionName: `case-${project.slug}` }" />
       <div class="absolute inset-x-0 top-0 h-[calc(var(--spacing)*160)] bg-gradient-to-b from-black/45 to-transparent max-md:h-[calc(var(--spacing)*120)]" />
       <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
       <div class="relative flex items-end justify-between gap-24 max-md:flex-col max-md:items-start">
@@ -97,7 +97,7 @@ import { localize } from '~/composables/useLang'
 import { sectorOf } from '~/composables/useProjects'
 import 'lenis/dist/lenis.css'
 
-const { siteName } = useRuntimeConfig().public
+const { siteName, siteUrl } = useRuntimeConfig().public
 const { projects } = useProjects()
 const { activeProject: rawProject, activeIndex } = useActiveProject()
 // textes et projet dans la langue choisie (FR / EN)
@@ -174,10 +174,51 @@ const next = computed(() => {
   return list.length > 1 ? list[(activeIndex.value + 1) % list.length] : null
 })
 
+// Référencement : titre, description et image de partage propres à chaque projet (FR / EN)
+const seoTitle = computed(() => project.value && `${project.value.title} – ${project.value.category}`)
+const seoDescription = computed(() => {
+  const p = project.value
+  if (!p) return projectSummary(p)
+  const by = lang.value === 'fr' ? 'conçu et développé par' : 'designed and built by'
+  return `${p.title} (${p.category}), ${by} ${siteName}. ${p.description}`
+})
+const shareImage = computed(() => projectShareImage(project.value, siteUrl))
+const heroAlt = computed(() => project.value && (lang.value === 'fr' ? `Site ${project.value.title} – page d’accueil` : `${project.value.title} website – home page`))
 useSeoMeta({
-  title: () => project.value && `${siteName} - ${project.value.title}`,
-  description: () => projectSummary(project.value),
-  ogImage: () => projectShareImage(project.value),
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'article',
+  ogImage: shareImage,
+  ogImageAlt: heroAlt,
+  twitterCard: 'summary_large_image',
+  twitterImage: shareImage,
+})
+// Données structurées : l'œuvre (le site réalisé) et son auteur
+useHead({
+  script: [{
+    key: 'ld-project',
+    type: 'application/ld+json',
+    innerHTML: computed(() => {
+      const p = project.value
+      if (!p) return ''
+      return JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: p.title,
+        headline: seoTitle.value,
+        description: seoDescription.value,
+        genre: p.category,
+        image: shareImage.value,
+        url: `${siteUrl}/projects/${p.slug}`,
+        dateCreated: p.year,
+        inLanguage: lang.value,
+        ...(p.url ? { sameAs: p.url } : {}),
+        creator: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: siteName, url: siteUrl },
+      })
+    }),
+  }],
 })
 </script>
 

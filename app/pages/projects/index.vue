@@ -95,24 +95,25 @@ const vRevealCover = {
 const COPY = {
   fr: {
     sticker1: 'Réalisations',
-    sticker2: 'Togo · Bénin',
+    sticker2: 'International',
     words: ['Chaque site,', 'une marque', 'à part.'],
     all: 'Tout',
     columns: 'Nombre de colonnes',
+    seoTitle: 'Réalisations : sites corporate et vitrines',
+    seoDesc: 'Sites corporate, vitrines et e-commerce conçus par Dreamspace pour des marques au Togo, au Bénin, au Nigeria et au Ghana. Filtrez par secteur.',
   },
   en: {
     sticker1: 'Selected work',
-    sticker2: 'Togo · Benin',
+    sticker2: 'Worldwide',
     words: ['Every site,', 'a brand', 'of its own.'],
     all: 'All',
     columns: 'Number of columns',
+    seoTitle: 'Corporate website portfolio',
+    seoDesc: 'Corporate, showcase and e-commerce websites designed and built by Dreamspace for brands in Togo, Benin, Nigeria and Ghana. Browse our work by sector.',
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({
-  title: () => `${siteName} - ${lang.value === 'en' ? 'Work' : 'Réalisations'}`,
-  description: () => (lang.value === 'en' ? 'Corporate, showcase and e-commerce websites built by Dreamspace for brands in Togo and Benin.' : 'Sites corporate, vitrines et e-commerce réalisés par Dreamspace pour des marques du Togo et du Bénin.'),
-})
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>

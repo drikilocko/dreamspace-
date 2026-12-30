@@ -17,7 +17,7 @@ export const hiddenProjects = ['insalon']
 export const figures = [
   { value: String(projects.filter(p => !hiddenProjects.includes(p.slug)).length), label: { fr: 'marques accompagnées', en: 'brands delivered' } },
   { value: '5', label: { fr: 'secteurs servis', en: 'sectors served' } },
-  { value: '2', label: { fr: 'pays : Togo, Bénin', en: 'countries: Togo, Benin' } },
+  { value: '4', label: { fr: 'pays : Togo, Bénin, Nigeria, Ghana', en: 'countries: Togo, Benin, Nigeria, Ghana' } },
   { value: 'FR/EN', label: { fr: 'sites bilingues', en: 'bilingual websites' } },
 ]
 
@@ -36,6 +36,14 @@ export const projectOrder = [
 export const sectors = [
   {
     slug: 'finance-institutions',
+    // référencement : titre et description de la page (Google, partages)
+    seo: {
+      title: { fr: 'Site web pour banques, assurances et institutions financières', en: 'Website design for banks, insurers and financial institutions' },
+      description: {
+        fr: 'Sites corporate bilingues FR / EN pour banques, assurances, microfinance et institutions : espace investisseurs, rapports, carrières, sécurité documentée.',
+        en: 'Bilingual FR / EN corporate websites for banks, insurers, microfinance and institutions: investor relations, reports, careers and documented security.',
+      },
+    },
     title: { fr: 'Finance & Institutions', en: 'Finance & Institutions' },
     short: {
       fr: 'Banques, assurances, microfinance de premier rang, institutions régionales.',
@@ -64,6 +72,14 @@ export const sectors = [
   },
   {
     slug: 'logistique-industrie',
+    // référencement : titre et description de la page (Google, partages)
+    seo: {
+      title: { fr: 'Site web pour transitaires, logistique et industrie', en: 'Website design for logistics, freight and industrial companies' },
+      description: {
+        fr: 'Sites corporate bilingues pour transitaires, agents maritimes et industriels : services clairs, demande de devis détaillée, suivi d’expédition.',
+        en: 'Bilingual corporate websites for freight forwarders, shipping agents and industrial firms: clear services, detailed quote requests, shipment tracking.',
+      },
+    },
     title: { fr: 'Logistique & Industrie', en: 'Logistics & Industry' },
     short: {
       fr: 'Transitaires, agents maritimes, zones industrielles, entrepôts.',
@@ -92,6 +108,14 @@ export const sectors = [
   },
   {
     slug: 'sante-pharma',
+    // référencement : titre et description de la page (Google, partages)
+    seo: {
+      title: { fr: 'Site web pour groupes pharmaceutiques, cliniques et laboratoires', en: 'Website design for pharmaceutical groups, clinics and laboratories' },
+      description: {
+        fr: 'Sites corporate pour la santé et la pharma : R&D, qualité et certifications, filiales, équipes médicales et prise de rendez-vous en ligne.',
+        en: 'Corporate websites for healthcare and pharma: R&D, quality and certifications, subsidiaries, medical teams and online appointment booking.',
+      },
+    },
     title: { fr: 'Santé & Pharma', en: 'Health & Pharma' },
     short: {
       fr: 'Groupes pharmaceutiques, cliniques privées, laboratoires.',
@@ -120,6 +144,14 @@ export const sectors = [
   },
   {
     slug: 'immobilier-luxe',
+    // référencement : titre et description de la page (Google, partages)
+    seo: {
+      title: { fr: 'Site web pour l’immobilier, le BTP et les marques de luxe', en: 'Website design for real estate, construction and luxury brands' },
+      description: {
+        fr: 'Sites immersifs pour promoteurs, matériaux nobles, hôtellerie et événementiel haut de gamme : vidéo, catalogues, 3D, réservation et boutique en ligne.',
+        en: 'Immersive websites for developers, premium materials, hospitality and high-end events: video, catalogues, 3D, booking and online shop.',
+      },
+    },
     title: { fr: 'Immobilier, BTP & Luxe', en: 'Real Estate, Construction & Luxury' },
     short: {
       fr: 'Promoteurs, matériaux nobles, hôtellerie, événementiel haut de gamme.',
@@ -149,6 +181,14 @@ export const sectors = [
   },
   {
     slug: 'ong-fondations',
+    // référencement : titre et description de la page (Google, partages)
+    seo: {
+      title: { fr: 'Site web pour ONG et fondations', en: 'Website design for NGOs and foundations' },
+      description: {
+        fr: 'Sites pour ONG, fondations et projets financés par des bailleurs : rapports d’impact interactifs, dons, actualités de terrain, maintenance pluriannuelle.',
+        en: 'Websites for NGOs, foundations and donor-funded projects: interactive impact reports, donations, field news and multi-year maintenance.',
+      },
+    },
     title: { fr: 'ONG & Fondations', en: 'NGOs & Foundations' },
     short: {
       fr: 'Fondations, ONG internationales, projets financés par des bailleurs.',

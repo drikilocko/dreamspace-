@@ -36,6 +36,8 @@ const COPY = {
     first: 'Soyez notre première référence dans ce secteur.',
     ctaTitle: 'Votre secteur n’est pas listé ?',
     ctaText: 'Services, éducation privée, conseil : parlons-en.',
+    seoTitle: 'Sites institutionnels par secteur',
+    seoDesc: 'Sites institutionnels pour la finance, la logistique, la santé, l’immobilier et les ONG : des secteurs où la confiance se gagne en ligne. Voyez nos références.',
   },
   en: {
     title: 'Expertise by sector.',
@@ -44,10 +46,12 @@ const COPY = {
     first: 'Be our first reference in this sector.',
     ctaTitle: 'Your sector isn’t listed?',
     ctaText: 'Services, private education, consulting: let’s talk.',
+    seoTitle: 'Corporate websites by industry',
+    seoDesc: 'Corporate websites for finance, logistics, health, real estate and NGOs: sectors where trust is won online. See our client references by industry.',
   },
 }
 const c = computed(() => COPY[lang.value])
-useSeoMeta({ title: () => `${siteName} - ${lang.value === 'en' ? 'Expertise' : 'Expertises'}`, description: () => COPY[lang.value].lead })
+useSeoMeta({ title: () => c.value.seoTitle, description: () => c.value.seoDesc, ogTitle: () => `${c.value.seoTitle} · ${siteName}`, ogDescription: () => c.value.seoDesc })
 </script>
 
 <style scoped>
