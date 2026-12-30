@@ -7,10 +7,6 @@
           <div class="logo"><ClientOnly><LogoMark /><template #fallback><img src="/space/logo-poster.webp" :alt="siteName" width="520" height="364" /></template></ClientOnly></div>
           <p class="h2 line">{{ t.footerLine }}</p>
         </div>
-        <div class="ctas">
-          <NuxtLink to="/contact" class="btn btn-primary">{{ t.book }} <span class="arrow">→</span></NuxtLink>
-          <a :href="whatsapp" target="_blank" rel="noopener" class="btn btn-ghost">{{ t.whatsapp }}</a>
-        </div>
       </div>
 
       <div class="cols rule">
@@ -55,12 +51,11 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .footer { position: relative; z-index: 10; padding-bottom: 40px; }
-.top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: end; padding-bottom: 72px; }
+.top { padding-bottom: 72px; }
 .brand { display: grid; gap: 32px; }
 .logo { width: clamp(120px, 14vw, 200px); aspect-ratio: 520 / 364; mix-blend-mode: screen; }
 .logo img { width: 100%; height: 100%; }
 .line { max-width: 18ch; }
-.ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 48px; }
 .cols > div { display: grid; align-content: start; gap: 10px; font-size: 15px; }
 .cols a { color: rgba(245, 243, 239, .82); transition: color .25s; }
@@ -68,8 +63,6 @@ const year = new Date().getFullYear()
 .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9FC7B6; margin-bottom: 6px; }
 .bottom { margin-top: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 @media (max-width: 860px) {
-  .top { grid-template-columns: 1fr; }
-  .ctas { justify-content: flex-start; }
   .cols { grid-template-columns: 1fr; }
 }
 </style>

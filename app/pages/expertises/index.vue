@@ -31,19 +31,19 @@ const name = slug => projects.value.find(p => p.slug === slug)?.title || slug
 const COPY = {
   fr: {
     title: 'Une expertise par secteur.',
-    lead: 'Nous concentrons notre travail sur les secteurs où la confiance se joue en ligne : finance, logistique, santé, immobilier et institutions.',
+    lead: 'Cinq secteurs où la confiance se gagne en ligne.',
     refs: 'Références',
     first: 'Soyez notre première référence dans ce secteur.',
     ctaTitle: 'Votre secteur n’est pas listé ?',
-    ctaText: 'Nous accompagnons aussi les entreprises de services, l’éducation privée et les cabinets de conseil. Parlons-en.',
+    ctaText: 'Services, éducation privée, conseil : parlons-en.',
   },
   en: {
     title: 'Expertise by sector.',
-    lead: 'We focus on the sectors where trust is won online: finance, logistics, healthcare, real estate and institutions.',
+    lead: 'Five sectors where trust is won online.',
     refs: 'References',
     first: 'Be our first reference in this sector.',
     ctaTitle: 'Your sector isn’t listed?',
-    ctaText: 'We also work with service companies, private education and consulting firms. Let’s talk.',
+    ctaText: 'Services, private education, consulting: let’s talk.',
   },
 }
 const c = computed(() => COPY[lang.value])

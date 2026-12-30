@@ -94,16 +94,16 @@ const vRevealCover = {
 
 const COPY = {
   fr: {
-    sticker1: 'Studio digital corporate',
-    sticker2: 'Basé à Lomé, Togo',
-    words: ['Des sites', 'qui inspirent', 'confiance.'],
+    sticker1: 'Réalisations',
+    sticker2: 'Togo · Bénin',
+    words: ['Chaque site,', 'une marque', 'à part.'],
     all: 'Tout',
     columns: 'Nombre de colonnes',
   },
   en: {
-    sticker1: 'Corporate digital studio',
-    sticker2: 'Based in Lomé, Togo',
-    words: ['Websites', 'that inspire', 'trust.'],
+    sticker1: 'Selected work',
+    sticker2: 'Togo · Benin',
+    words: ['Every site,', 'a brand', 'of its own.'],
     all: 'All',
     columns: 'Number of columns',
   },

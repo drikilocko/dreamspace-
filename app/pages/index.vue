@@ -59,55 +59,30 @@
       </div>
     </section>
 
-    <!-- 4. Secteurs -->
+    <!-- 4. Expertises et services : simple aperçu, le détail est sur leurs pages -->
     <section class="section paper">
       <div class="wrap">
         <div class="head" v-reveal>
-          <div>
+          <h2 class="h2">{{ c.offerTitle }}</h2>
+        </div>
+        <div class="offer">
+          <div v-reveal>
             <p class="eyebrow">{{ t.nav.expertises }}</p>
-            <h2 class="h2">{{ c.sectorsTitle }}</h2>
+            <ul class="links">
+              <li v-for="s in sectors" :key="s.slug"><NuxtLink :to="`/expertises/${s.slug}`" class="row"><span class="h3">{{ tr(s.title) }}</span><span class="go" aria-hidden="true">→</span></NuxtLink></li>
+            </ul>
           </div>
-          <p class="lead muted head-text">{{ c.sectorsLead }}</p>
-        </div>
-        <ul class="sectors">
-          <li v-for="(s, i) in sectors" :key="s.slug" v-reveal="i * 0.05">
-            <NuxtLink :to="`/expertises/${s.slug}`" class="sector">
-              <span class="num small muted">0{{ i + 1 }}</span>
-              <span class="h3">{{ tr(s.title) }}</span>
-              <span class="muted">{{ tr(s.short) }}</span>
-              <span class="go" aria-hidden="true">→</span>
-            </NuxtLink>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 5. Services -->
-    <section class="section ink">
-      <div class="wrap">
-        <div class="head" v-reveal>
-          <div>
+          <div v-reveal="0.08">
             <p class="eyebrow">{{ t.nav.services }}</p>
-            <h2 class="h2">{{ c.servicesTitle }}</h2>
+            <ul class="links">
+              <li v-for="s in services" :key="s.id"><NuxtLink :to="`/services#${s.id}`" class="row"><span class="h3">{{ tr(s.title) }}</span><span class="go" aria-hidden="true">→</span></NuxtLink></li>
+            </ul>
           </div>
-          <NuxtLink to="/services" class="link-arrow">{{ c.servicesLink }} →</NuxtLink>
-        </div>
-        <div class="services">
-          <NuxtLink v-for="(s, i) in services" :key="s.id" v-reveal="i * 0.06" :to="`/services#${s.id}`" class="service">
-            <span class="num small muted">0{{ i + 1 }}</span>
-            <h3 class="h3">{{ tr(s.title) }}</h3>
-            <p class="muted">{{ tr(s.text) }}</p>
-          </NuxtLink>
-          <NuxtLink to="/contact" class="service service-cta" v-reveal="0.3">
-            <h3 class="h3">{{ c.otherNeed }}</h3>
-            <p class="muted">{{ c.otherNeedText }}</p>
-            <span class="link-arrow small">{{ t.book }} →</span>
-          </NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- 6. Méthode -->
+    <!-- 5. Méthode -->
     <section class="section">
       <div class="wrap">
         <div class="head" v-reveal>
@@ -136,7 +111,7 @@
       </div>
     </section>
 
-    <CtaBand :title="c.ctaTitle" :text="c.ctaText" />
+    <CtaBand :title="c.ctaTitle" />
   </div>
 </template>
 
@@ -153,39 +128,27 @@ const COPY = {
     eyebrow: 'Studio digital corporate · Lomé',
     title1: 'Votre crédibilité,',
     title2: 'en ligne.',
-    lead: 'Nous concevons des sites corporate à la hauteur de votre réputation, pour les entreprises et institutions d’Afrique de l’Ouest qui veulent convaincre clients, partenaires et investisseurs.',
+    lead: 'Sites corporate bilingues pour les entreprises et institutions d’Afrique de l’Ouest.',
     clients: 'Ils nous ont confié leur image',
     workEyebrow: 'Réalisations',
-    workTitle: 'Des sites qui inspirent confiance.',
-    sectorsTitle: 'Nous parlons le langage de votre secteur.',
-    sectorsLead: 'Chaque secteur a ses publics, ses exigences et ses codes. Nous les connaissons, et nous construisons votre site en conséquence.',
-    servicesTitle: 'De la stratégie à la maintenance.',
-    servicesLink: 'Tous les services',
-    otherNeed: 'Un autre besoin ?',
-    otherNeedText: 'Intranet, application, migration… Décrivez-nous votre projet, nous vous orientons.',
+    workTitle: 'Une sélection de projets.',
+    offerTitle: 'Votre secteur, notre savoir-faire.',
     processEyebrow: 'Méthode',
-    processTitle: 'Un processus clair, du premier appel à la mise en ligne.',
+    processTitle: 'Du premier appel à la mise en ligne.',
     ctaTitle: 'Parlons de votre projet.',
-    ctaText: 'Un appel de 30 minutes suffit pour cadrer vos besoins. Vous recevez une proposition chiffrée sous 72 h.',
   },
   en: {
     eyebrow: 'Corporate digital studio · Lomé',
     title1: 'Your credibility,',
     title2: 'online.',
-    lead: 'We design corporate websites that match your reputation, for West African companies and institutions that need to convince clients, partners and investors.',
+    lead: 'Bilingual corporate websites for West African companies and institutions.',
     clients: 'They trusted us with their image',
     workEyebrow: 'Work',
-    workTitle: 'Websites that inspire trust.',
-    sectorsTitle: 'We speak your industry’s language.',
-    sectorsLead: 'Every sector has its audiences, requirements and codes. We know them, and we build your website accordingly.',
-    servicesTitle: 'From strategy to maintenance.',
-    servicesLink: 'All services',
-    otherNeed: 'Something else?',
-    otherNeedText: 'Intranet, app, migration… Tell us about your project and we will guide you.',
+    workTitle: 'Selected projects.',
+    offerTitle: 'Your sector, our craft.',
     processEyebrow: 'Process',
-    processTitle: 'A clear process, from the first call to launch.',
+    processTitle: 'From the first call to launch.',
     ctaTitle: 'Let’s talk about your project.',
-    ctaText: 'A 30-minute call is enough to scope your needs. You receive a costed proposal within 72 hours.',
   },
 }
 const c = computed(() => COPY[lang.value])
@@ -266,29 +229,18 @@ useSeoMeta({
 /* En-têtes de section */
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: clamp(40px, 5vw, 72px); }
 .head .h2 { margin-top: 18px; max-width: 18ch; }
-.head-text { max-width: 44ch; }
 
 /* Réalisations */
 .cases { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3vw, 48px); }
 .cases .first { grid-column: 1 / -1; }
 
-/* Secteurs */
-.sectors { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.sector { display: grid; grid-template-columns: 64px 1fr 1.2fr 40px; gap: 24px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); transition: color .3s; }
-.sector > * { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
-.sector:hover { color: var(--accent); }
-.sector:hover > :not(.go) { transform: translateX(12px); }
-.go { justify-self: end; font-size: 22px; transition: transform .3s; }
-.sector:hover .go { transform: translateX(4px); }
-
-/* Services */
-.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(245, 243, 239, .12); border: 1px solid rgba(245, 243, 239, .12); border-radius: 14px; overflow: hidden; }
-.service { display: grid; align-content: start; gap: 14px; padding: clamp(24px, 3vw, 40px); background: var(--ink); min-height: 240px; transition: background-color .3s; }
-.service:hover { background: #161B22; }
-.service-cta { background: var(--accent); }
-.service-cta:hover { background: #0B3A2C; }
-.service-cta .muted { color: rgba(255, 255, 255, .75); }
-.service-cta .link-arrow { justify-self: start; margin-top: auto; }
+/* Expertises et services */
+.offer { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 72px); }
+.links { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); transition: color .3s; }
+.row:hover { color: var(--accent); }
+.go { font-size: 20px; transition: transform .3s; }
+.row:hover .go { transform: translateX(4px); }
 
 /* Méthode */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 2.5vw, 40px); }
@@ -304,10 +256,7 @@ useSeoMeta({
   .figures { grid-template-columns: repeat(2, 1fr); }
   .head { flex-direction: column; align-items: flex-start; }
   .cases { grid-template-columns: 1fr; }
-  .sector { grid-template-columns: 40px 1fr 28px; }
-  .sector > .muted:not(.num) { grid-column: 2; }
-  .sector .go { grid-row: 1; grid-column: 3; }
-  .services { grid-template-columns: 1fr; }
+  .offer { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {

@@ -27,7 +27,6 @@
         <div class="head" v-reveal>
           <p class="eyebrow">{{ c.plansEyebrow }}</p>
           <h2 class="h2">{{ c.plansTitle }}</h2>
-          <p class="lead muted">{{ c.plansLead }}</p>
         </div>
         <div class="plans">
           <div v-for="(p, i) in plans" :key="p.id" v-reveal="i * 0.08" class="plan" :class="{ hl: p.highlight }">
@@ -55,25 +54,23 @@ const { t, tr, lang } = useLang()
 const COPY = {
   fr: {
     title: 'Ce que nous faisons pour vous.',
-    lead: 'Des prestations claires, avec un prix d’entrée affiché. Chaque projet fait l’objet d’un devis détaillé après un appel de cadrage.',
+    lead: 'Prix d’entrée affichés, devis détaillé après un appel de cadrage.',
     plansEyebrow: 'Maintenance',
     plansTitle: 'Un site qui reste sûr, rapide et à jour.',
-    plansLead: 'Un site se gère dans la durée. Nos contrats de maintenance vous évitent les mauvaises surprises.',
     popular: 'Le plus choisi',
     plansNote: 'Engagement de 12 mois, facturé par trimestre. Montants hors taxes.',
     ctaTitle: 'Besoin d’un devis précis ?',
-    ctaText: 'Décrivez votre projet en quelques lignes : nous revenons vers vous avec une proposition détaillée.',
+    ctaText: 'Décrivez votre projet en quelques lignes.',
   },
   en: {
     title: 'What we do for you.',
-    lead: 'Clear services with a starting price. Every project gets a detailed quote after a scoping call.',
+    lead: 'Starting prices shown, detailed quote after a scoping call.',
     plansEyebrow: 'Maintenance',
     plansTitle: 'A website that stays secure, fast and up to date.',
-    plansLead: 'A website lives over time. Our maintenance plans spare you unpleasant surprises.',
     popular: 'Most chosen',
     plansNote: '12-month commitment, billed quarterly. Amounts exclude tax.',
     ctaTitle: 'Need a precise quote?',
-    ctaText: 'Describe your project in a few lines: we come back to you with a detailed proposal.',
+    ctaText: 'Describe your project in a few lines.',
   },
 }
 const c = computed(() => COPY[lang.value])
@@ -90,7 +87,6 @@ useSeoMeta({ title: `${siteName} - Services`, description: () => COPY[lang.value
 
 .head { max-width: 760px; margin-bottom: 56px; }
 .head .h2 { margin-top: 18px; }
-.head .lead { margin-top: 18px; }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .plan { position: relative; display: grid; align-content: start; gap: 18px; padding: 36px 32px; border: 1px solid rgba(245, 243, 239, .16); border-radius: 16px; }
 .plan.hl { background: #F5F3EF; color: var(--ink); border-color: #F5F3EF; }
