@@ -1,6 +1,6 @@
 <template>
   <!-- L'image (1re image de la vidéo) s'affiche tout de suite (bon FCP/LCP) ;
-       la vidéo prend le relais en fondu seulement si elle se charge vite. -->
+       la vidéo prend le relais en fondu dès qu'elle joue. -->
   <div ref="root" class="relative h-full w-full">
     <img
       src="/space/logo-poster.webp"
@@ -29,9 +29,9 @@
 </template>
 
 <script setup>
-// La vidéo remplace l'image seulement si elle joue moins de VIDEO_BUDGET ms après son lancement
-// (sinon on garde l'image). Rotation à vitesse constante (vidéo à 60 images/s, boucle sans raccord visible).
-const VIDEO_BUDGET = 8_000
+// L'image reste affichée jusqu'à ce que la vidéo joue vraiment, puis la vidéo prend le relais en fondu
+// (même sur une connexion lente : plus d'abandon au bout de quelques secondes).
+// Rotation à vitesse constante (vidéo à 60 images/s, boucle sans raccord visible).
 const RATE = 0.8 // un peu ralentie : rotation douce à l'œil
 
 const props = defineProps({ priority: { type: Boolean, default: false } })
@@ -40,7 +40,7 @@ const useVideo = ref(false)
 const playing = ref(false)
 const videoEl = useTemplateRef('videoEl')
 const root = useTemplateRef('root')
-let giveUp = 0
+let retryArmed = false
 let inView = false
 let io = null
 
@@ -55,21 +55,28 @@ async function start() {
   v.setAttribute('muted', '')
   v.setAttribute('playsinline', '')
   v.setAttribute('webkit-playsinline', '')
-  // trop lent : on abandonne et on garde l'image
-  giveUp = setTimeout(() => { if (!playing.value) useVideo.value = false }, VIDEO_BUDGET)
   // play() tout de suite : sur iPhone, Safari ne télécharge rien avant (pas de préchargement)
-  v.play().catch(() => {
-    // lecture refusée (ex. mode économie d'énergie sur iPhone) : on garde l'image
-    clearTimeout(giveUp)
-    useVideo.value = false
-  })
+  v.play().catch(armRetry)
+}
+
+// lecture refusée (ex. mode économie d'énergie sur iPhone) : l'image reste, et on relance la vidéo
+// au prochain toucher ou clic sur la page (Safari l'autorise alors)
+const retry = () => {
+  retryArmed = false
+  const v = videoEl.value
+  if (v && !playing.value) v.play().catch(armRetry)
+}
+function armRetry() {
+  if (retryArmed) return
+  retryArmed = true
+  window.addEventListener('pointerdown', retry, { once: true, passive: true })
+  window.addEventListener('touchend', retry, { once: true, passive: true })
 }
 
 // la vidéo est vraiment en train de jouer : fondu, puis réglage de la vitesse
 function onPlaying() {
   const v = videoEl.value
   if (!v || playing.value || !useVideo.value) return
-  clearTimeout(giveUp)
   playing.value = true
   v.playbackRate = RATE
   syncPlayback()
@@ -100,9 +107,6 @@ function startWhenReady() {
   if (preloading.value) return
   // pied de page : la vidéo (≈ 0,5 Mo) n'est téléchargée que si on s'en approche
   if (!props.priority && !inView) return
-  // connexion lente ou économie de données : on garde l'image fixe
-  const c = navigator.connection
-  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return
   started = true
   afterCurtain = setTimeout(start, props.priority ? 1500 : 0)
 }
@@ -113,7 +117,7 @@ onMounted(() => {
       inView = e.isIntersecting
       if (inView) startWhenReady()
       queueSync()
-    }, { rootMargin: '300px 0px' })
+    }, { rootMargin: '600px 0px' })
     io.observe(root.value)
   }
   document.addEventListener('visibilitychange', queueSync)
@@ -121,8 +125,9 @@ onMounted(() => {
   window.addEventListener('load', startWhenReady, { once: true })
 })
 onBeforeUnmount(() => {
-  clearTimeout(giveUp)
   clearTimeout(afterCurtain)
+  window.removeEventListener('pointerdown', retry)
+  window.removeEventListener('touchend', retry)
   io?.disconnect()
   document.removeEventListener('visibilitychange', queueSync)
   window.removeEventListener('load', startWhenReady)
